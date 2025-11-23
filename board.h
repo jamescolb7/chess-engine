@@ -29,13 +29,12 @@ struct board_coordinate
 {
     int rank;
     int file;
-    // Chess notation value
-    // char value[2];
 };
 
 struct board_spot
 {
     enum chess_piece piece_type;
+    enum chess_player piece_color;
     struct board_coordinate coordinate;
 };
 

@@ -43,20 +43,38 @@ void board_initialize(struct chess_board *board)
         {
             // Generate the coordinate
             struct board_coordinate coordinate = {
-                rank,
-                file
-                // value
+                rank + 1,
+                file + 1
             };
 
-            // Add in the pawns (files 2 and 7)
-            if (rank == 1 || rank == 6)
-            {
-                struct board_spot spot = {
-                    PIECE_PAWN,
-                    coordinate
-                };
-                board->data[rank][file] = spot;
+            enum chess_piece piece_type = EMPTY_SPOT;
+            enum chess_player piece_color = rank > 4 ? PLAYER_BLACK : PLAYER_WHITE;
+
+            if (rank == 0 || rank == 7) {
+                //In the first or last ranks of the board, add rooks, knights, bishops, queen, king
+                if (file == 0 || file == 7) {
+                    piece_type = PIECE_ROOK;
+                } else if (file == 1 || file == 6) {
+                    piece_type = PIECE_KNIGHT;
+                } else if (file == 2 || file == 5) {
+                    piece_type = PIECE_BISHOP;
+                } else if (file == 3) {
+                    piece_type = PIECE_QUEEN;
+                } else if (file == 4) {
+                    piece_type = PIECE_KING;
+                }
+            } else if (rank == 1 || rank == 6) {
+                //In the second to first/last ranks of the board, add in the pawns
+                piece_type = PIECE_PAWN;
             }
+
+            //Update the board with the coordinate and piece
+            struct board_spot spot = {
+                piece_type,
+                piece_color,
+                coordinate
+            };
+            board->data[rank][file] = spot;
         }
     }
 }
