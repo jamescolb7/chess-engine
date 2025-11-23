@@ -12,6 +12,7 @@ const char *player_string(enum chess_player player);
 
 enum chess_piece
 {
+    EMPTY_SPOT,
     PIECE_PAWN,
     PIECE_KNIGHT,
     PIECE_BISHOP,
@@ -23,11 +24,19 @@ enum chess_piece
 // Gets a lowercase string denoting the piece type.
 const char *piece_string(enum chess_piece piece);
 
-struct chess_board
+// Struct type that stores the rank and file
+struct board_coordinate
 {
-    enum chess_player next_move_player;
+    int rank;
+    int file;
+    // Chess notation value
+    // char value[2];
+};
 
-    // TODO: what other fields are needed?
+struct board_spot
+{
+    enum chess_piece piece_type;
+    struct board_coordinate coordinate;
 };
 
 struct chess_move
@@ -35,6 +44,16 @@ struct chess_move
     enum chess_piece piece_type;
 
     // TODO: what other fields are needed?
+    struct board_coordinate coordinate;
+};
+
+struct chess_board
+{
+    enum chess_player next_move_player;
+    // TODO: what other fields are needed?
+    struct board_coordinate starting_square;
+    struct board_coordinate ending_square;
+    struct board_spot data[8][8];
 };
 
 // Initializes the state of the board for a new chess game.

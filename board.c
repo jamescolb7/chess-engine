@@ -1,4 +1,5 @@
 #include "board.h"
+#include <stdio.h>
 
 const char *player_string(enum chess_player player)
 {
@@ -15,6 +16,8 @@ const char *piece_string(enum chess_piece piece)
 {
     switch (piece)
     {
+    case EMPTY_SPOT:
+        return "empty";
     case PIECE_PAWN:
         return "pawn";
     case PIECE_KNIGHT:
@@ -34,6 +37,28 @@ void board_initialize(struct chess_board *board)
 {
     board->next_move_player = PLAYER_WHITE;
     // TODO: initialize the board state for a new chess game.
+    for (int rank = 0; rank < 8; rank++)
+    {
+        for (int file = 0; file < 8; file++)
+        {
+            // Generate the coordinate
+            struct board_coordinate coordinate = {
+                rank,
+                file
+                // value
+            };
+
+            // Add in the pawns (files 2 and 7)
+            if (rank == 1 || rank == 6)
+            {
+                struct board_spot spot = {
+                    PIECE_PAWN,
+                    coordinate
+                };
+                board->data[rank][file] = spot;
+            }
+        }
+    }
 }
 
 void board_complete_move(const struct chess_board *board, struct chess_move *move)
