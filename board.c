@@ -48,7 +48,7 @@ void board_initialize(struct chess_board *board)
             };
 
             enum chess_piece piece_type = EMPTY_SPOT;
-            enum chess_player piece_color = rank > 4 ? PLAYER_BLACK : PLAYER_WHITE;
+            enum chess_player piece_color = (rank > 1 && rank < 6) ? PLAYER_NONE : rank > 4 ? PLAYER_BLACK : PLAYER_WHITE;
 
             if (rank == 0 || rank == 7) {
                 //In the first or last ranks of the board, add rooks, knights, bishops, queen, king
@@ -74,6 +74,7 @@ void board_initialize(struct chess_board *board)
                 piece_color,
                 coordinate
             };
+
             board->data[rank][file] = spot;
         }
     }

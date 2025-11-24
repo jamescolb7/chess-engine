@@ -3,6 +3,7 @@
 
 enum chess_player
 {
+    PLAYER_NONE,
     PLAYER_WHITE,
     PLAYER_BLACK,
 };
