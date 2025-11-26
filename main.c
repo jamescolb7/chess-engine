@@ -1,5 +1,6 @@
 #include "board.h"
 #include "parser.h"
+#include <stdio.h>
 
 int main()
 {
