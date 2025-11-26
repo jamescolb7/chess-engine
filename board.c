@@ -33,6 +33,16 @@ const char *piece_string(enum chess_piece piece)
     }
 }
 
+//Functions that convert numbers to letters, or the opposite
+//ex. (1 is a, 2 is b, etc)
+const char number_letter(int number) {
+    return number + 'a' - 1;
+}
+
+const int letter_number(char letter) {
+    return letter + 1 - 'a';
+}
+
 void board_initialize(struct chess_board *board)
 {
     board->next_move_player = PLAYER_WHITE;
@@ -104,4 +114,55 @@ void board_apply_move(struct chess_board *board, const struct chess_move *move)
 void board_summarize(const struct chess_board *board)
 {
     // TODO: print the state of the game.
+}
+
+//Method to print out an example of the board's state for testing
+void board_print(const struct chess_board *board) {
+    for (int rank = 0; rank < 9; rank++) {
+        for (int file = 0; file < 8; file++) {
+            if (rank == 8) {
+                //Print off letters on the bottom
+                if (file == 0) {
+                    printf("-  ");
+                }
+                printf("%c  ", number_letter(file + 1));
+            } else {
+                // Print the numbers on the side
+                if (file == 0) {
+                    printf("%d ", rank + 1);
+                }
+                struct board_spot spot = board->data[rank][file];
+
+                char value;
+
+                switch(spot.piece_type) {
+                    case PIECE_PAWN:
+                        value = 'P';
+                        break;
+                    case PIECE_ROOK:
+                        value = 'R';
+                        break;
+                    case PIECE_KNIGHT:
+                        value = 'N';
+                        break;
+                    case PIECE_BISHOP:
+                        value = 'B';
+                        break;
+                    case PIECE_KING:
+                        value = 'K';
+                        break;
+                    case PIECE_QUEEN:
+                        value = 'Q';
+                        break;
+                    default:
+                        value = '-';
+                        break;
+                }
+
+                printf(" %c ", value);
+
+                if (file == 7) printf("\n");
+            }
+        }
+    }
 }

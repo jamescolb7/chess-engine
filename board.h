@@ -25,6 +25,11 @@ enum chess_piece
 // Gets a lowercase string denoting the piece type.
 const char *piece_string(enum chess_piece piece);
 
+//Converting numbers to letters (i.e. 1 is a, 2 is b, etc) and the reverse
+const char number_letter(int number);
+
+const int letter_number(char letter);
+
 // Struct type that stores the rank and file
 struct board_coordinate
 {
@@ -75,5 +80,8 @@ void board_apply_move(struct chess_board *board, const struct chess_move *move);
 // - black wins by checkmate
 // - draw by stalemate
 void board_summarize(const struct chess_board *board);
+
+//Method for displaying the board state (testing only)
+void board_print(const struct chess_board *board);
 
 #endif
