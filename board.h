@@ -22,6 +22,19 @@ enum chess_piece
     PIECE_KING,
 };
 
+enum move_type
+{
+    PAWN_MOVE,
+    PIECE_MOVE_UNAMBIG,
+    PIECE_MOVE_AMBIG,
+    PAWN_MOVE_AND_PROMOTE,
+    PAWN_CAPTURE,
+    PIECE_CAPTURE,
+    PAWN_CAPTURE_AND_PROMOTE,
+    SHORT_CASTLE,
+    LONG_CASTLE,
+};
+
 // Gets a lowercase string denoting the piece type.
 const char *piece_string(enum chess_piece piece);
 
@@ -33,8 +46,13 @@ const int letter_number(char letter);
 // Struct type that stores the rank and file
 struct board_coordinate
 {
+    //Coordinates are given for array indecies, i.e. A move to the square e4 would be file = 4, rank = 3, since the arrays index at 0.
+    //Rank is a row, and is the NUMERICAL VALUE in the coordinate
     int rank;
+    //File is a column, and is the CHARACTER VALUE in the coordinate
     int file;
+    //Ambiguity Identifier indicates which file the move started from
+    int ambiguity_identifier;
 };
 
 struct board_spot
@@ -47,9 +65,8 @@ struct board_spot
 struct chess_move
 {
     enum chess_piece piece_type;
-
-    // TODO: what other fields are needed?
     struct board_coordinate coordinate;
+    enum move_type move_type;
 };
 
 struct chess_board
