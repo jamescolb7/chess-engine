@@ -1,5 +1,6 @@
 #include "board.h"
 #include <stdio.h>
+#include "panic.h"
 
 const char *player_string(enum chess_player player)
 {

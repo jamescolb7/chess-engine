@@ -12,7 +12,8 @@ bool parse_move(struct chess_move *move)
 
     // Creates space on the heap for the string which will store the notation input
     char *notation = malloc(sizeof(char) * 2);
-    if (notation == NULL) return;
+    if (notation == NULL) 
+        return false;
     notation[1] = '\0';
     // Initialises some variables for later use
     bool flag = true;
@@ -48,7 +49,7 @@ bool parse_move(struct chess_move *move)
         move->piece_type = PIECE_KING;
         break;
     default:
-        if ('a' <= c <= 'h')
+        if ('a' <= c && c <= 'h')
         {
             move->piece_type = PIECE_PAWN;
             break;
@@ -67,7 +68,7 @@ bool parse_move(struct chess_move *move)
             if (valid_inputs[i]==c)
                 for_flag=true;
         }
-        if (c == ' ' || c == '\n' || c=="\r")
+        if (c == ' ' || c == '\n' || c=='\r')
         {
             ungetc(c, stdin);
             flag = false;
