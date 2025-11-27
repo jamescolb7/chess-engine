@@ -1,3 +1,5 @@
+#include <stdbool.h>
+
 #ifndef APSC143__BOARD_H
 #define APSC143__BOARD_H
 
@@ -35,6 +37,13 @@ enum move_type
     LONG_CASTLE,
 };
 
+//Capabilities for checking en passant and castling.
+struct piece_capabilities
+{
+    bool just_double_moved;
+    bool has_moved;
+};
+
 // Gets a lowercase string denoting the piece type.
 const char *piece_string(enum chess_piece piece);
 
@@ -60,12 +69,17 @@ struct board_spot
     enum chess_piece piece_type;
     enum chess_player piece_color;
     struct board_coordinate coordinate;
+    enum chess_player threatened_by;
+    // bool black_threatened;
+    // bool white_threatened;
+    struct piece_capabilities capabilities;
 };
 
 struct chess_move
 {
     enum chess_piece piece_type;
-    struct board_coordinate coordinate;
+    struct board_coordinate end_coordinate;
+    struct board_coordinate start_coordinate;
     enum move_type move_type;
 };
 
@@ -73,8 +87,8 @@ struct chess_board
 {
     enum chess_player next_move_player;
     // TODO: what other fields are needed?
-    struct board_coordinate starting_square;
-    struct board_coordinate ending_square;
+    // struct board_coordinate starting_square;
+    //Board data is done rank, file
     struct board_spot data[8][8];
 };
 

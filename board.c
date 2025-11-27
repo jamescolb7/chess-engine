@@ -33,14 +33,16 @@ const char *piece_string(enum chess_piece piece)
     }
 }
 
-//Functions that convert numbers to letters, or the opposite
-//ex. (1 is a, 2 is b, etc)
-const char number_letter(int number) {
-    return number + 'a' - 1;
+// Functions that convert numbers to letters, or the opposite
+// ex. (1 is a, 2 is b, etc)
+const char number_letter(int number)
+{
+    return number + 'a';
 }
 
-const int letter_number(char letter) {
-    return letter + 1 - 'a';
+const int letter_number(char letter)
+{
+    return letter - 'a';
 }
 
 void board_initialize(struct chess_board *board)
@@ -54,45 +56,166 @@ void board_initialize(struct chess_board *board)
             // Generate the coordinate
             struct board_coordinate coordinate = {
                 rank + 1,
-                file + 1
-            };
+                file + 1,
+                -1};
 
             enum chess_piece piece_type = EMPTY_SPOT;
-            enum chess_player piece_color = (rank > 1 && rank < 6) ? PLAYER_NONE : rank > 4 ? PLAYER_BLACK : PLAYER_WHITE;
+            enum chess_player piece_color = (rank > 1 && rank < 6) ? PLAYER_NONE : rank > 4 ? PLAYER_BLACK
+                                                                                            : PLAYER_WHITE;
 
-            if (rank == 0 || rank == 7) {
-                //In the first or last ranks of the board, add rooks, knights, bishops, queen, king
-                if (file == 0 || file == 7) {
+            if (rank == 0 || rank == 7)
+            {
+                // In the first or last ranks of the board, add rooks, knights, bishops, queen, king
+                if (file == 0 || file == 7)
+                {
                     piece_type = PIECE_ROOK;
-                } else if (file == 1 || file == 6) {
+                }
+                else if (file == 1 || file == 6)
+                {
                     piece_type = PIECE_KNIGHT;
-                } else if (file == 2 || file == 5) {
+                }
+                else if (file == 2 || file == 5)
+                {
                     piece_type = PIECE_BISHOP;
-                } else if (file == 3) {
+                }
+                else if (file == 3)
+                {
                     piece_type = PIECE_QUEEN;
-                } else if (file == 4) {
+                }
+                else if (file == 4)
+                {
                     piece_type = PIECE_KING;
                 }
-            } else if (rank == 1 || rank == 6) {
-                //In the second to first/last ranks of the board, add in the pawns
+            }
+            else if (rank == 1 || rank == 6)
+            {
+                // In the second to first/last ranks of the board, add in the pawns
                 piece_type = PIECE_PAWN;
             }
 
-            //Update the board with the coordinate and piece
+            // Update the board with the coordinate and piece
             struct board_spot spot = {
                 piece_type,
                 piece_color,
-                coordinate
-            };
+                coordinate,
+                PLAYER_NONE};
 
             board->data[rank][file] = spot;
+
+            // Add struct for blank capabilities
+            struct piece_capabilities capabilities =
+                {
+                    false,
+                    false};
+
+            board->data[rank][file].capabilities = capabilities;
+        }
+    }
+}
+
+// Mark on the board which cells are under either threats by black/white pieces
+void update_threat_range(struct chess_board *board)
+{
+    for (int rank = 0; rank < 7; rank++)
+    {
+        for (int file = 0; file < 7; file++)
+        {
+            struct board_spot spot = board->data[rank][file];
+            enum chess_piece piece_type = spot.piece_type;
+            enum chess_player piece_color = spot.piece_color;
+
+            bool is_white = spot.piece_color == PLAYER_WHITE ? true : false;
+            int threatened_by = board->next_move_player;
+
+            switch (piece_type)
+            {
+            case PIECE_PAWN:
+                // Checking diagonally, either in the direction up or down, depending if it is white or black
+                int rank_index = rank + (is_white ? 1 : -1);
+                if (rank_index > 7 || rank_index < 0)
+                {
+                    break;
+                }
+                else
+                {
+                    if (file + 1 >= 0 && file + 1 <= 7)
+                    {
+                        board->data[rank_index][file + 1].threatened_by = threatened_by;
+                    }
+                    else if (file - 1 >= 0 && file - 1 <= 7)
+                    {
+                        board->data[rank_index][file - 1].threatened_by = threatened_by;
+                    }
+                }
+
+                break;
+            case PIECE_BISHOP:
+
+                break;
+            }
         }
     }
 }
 
 void board_complete_move(const struct chess_board *board, struct chess_move *move)
 {
-    // TODO: complete the move.
+    update_threat_range(board);
+    if (0 > move->end_coordinate.file > 7 || 0 > move->end_coordinate.rank > 7 || 0 > move->end_coordinate.ambiguity_identifier > 7)
+        panicf("File (%d) or rank (%d) out of index range", move->end_coordinate.file, move->end_coordinate.rank);
+    // Moves will be completed based on what type of move was input, this makes checks a lot easier
+    switch (move->piece_type)
+    {
+    case PAWN_MOVE:
+        switch (board->next_move_player)
+        {
+        case PLAYER_WHITE:
+            if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_color == PLAYER_WHITE)
+            {
+                move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                move->start_coordinate.file = move->end_coordinate.file;
+            }
+            else if (move->end_coordinate.rank == 4 && board->data[move->end_coordinate.rank - 2][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank - 2][move->end_coordinate.file].piece_color == PLAYER_WHITE)
+            {
+                move->start_coordinate.rank = move->end_coordinate.rank - 2;
+                move->start_coordinate.file = move->end_coordinate.file;
+            }
+            else
+                panicf("move completion error: White Pawn to %d%d", move->end_coordinate.file, move->end_coordinate.rank);
+            break;
+
+        case PLAYER_BLACK:
+
+            break;
+        }
+        break;
+    case PIECE_MOVE_UNAMBIG:
+
+        break;
+    case PAWN_MOVE_AND_PROMOTE:
+
+        break;
+    case PAWN_CAPTURE:
+
+        break;
+    case PIECE_MOVE_AMBIG:
+
+        break;
+    case PIECE_CAPTURE:
+
+        break;
+    case PAWN_CAPTURE_AND_PROMOTE:
+
+        break;
+
+        // These cannot be completed until a threat model has been made to extend threat ranges.
+        //  case SHORT_CASTLE:
+
+        //     break;
+
+        // case LONG_CASTLE:
+
+        //     break;
+    }
 }
 
 void board_apply_move(struct chess_board *board, const struct chess_move *move)
@@ -116,53 +239,65 @@ void board_summarize(const struct chess_board *board)
     // TODO: print the state of the game.
 }
 
-//Method to print out an example of the board's state for testing
-void board_print(const struct chess_board *board) {
-    for (int rank = 0; rank < 9; rank++) {
-        for (int file = 0; file < 8; file++) {
-            if (rank == 8) {
-                //Print off letters on the bottom
-                if (file == 0) {
+// Method to print out an example of the board's state for testing
+void board_print(const struct chess_board *board)
+{
+    for (int rank = 0; rank < 9; rank++)
+    {
+        for (int file = 0; file < 8; file++)
+        {
+            if (rank == 8)
+            {
+                // Print off letters on the bottom
+                if (file == 0)
+                {
                     printf("-  ");
                 }
-                printf("%c  ", number_letter(file + 1));
-            } else {
+                printf("%c  ", number_letter(file));
+            }
+            else
+            {
                 // Print the numbers on the side
-                if (file == 0) {
-                    printf("%d ", rank + 1);
+                if (file == 0)
+                {
+                    printf("%d ", 8 - rank);
                 }
-                struct board_spot spot = board->data[rank][file];
+                struct board_spot spot = board->data[7 - rank][file];
 
                 char value;
 
-                switch(spot.piece_type) {
-                    case PIECE_PAWN:
-                        value = 'P';
-                        break;
-                    case PIECE_ROOK:
-                        value = 'R';
-                        break;
-                    case PIECE_KNIGHT:
-                        value = 'N';
-                        break;
-                    case PIECE_BISHOP:
-                        value = 'B';
-                        break;
-                    case PIECE_KING:
-                        value = 'K';
-                        break;
-                    case PIECE_QUEEN:
-                        value = 'Q';
-                        break;
-                    default:
-                        value = '-';
-                        break;
+                switch (spot.piece_type)
+                {
+                case PIECE_PAWN:
+                    value = 'P';
+                    break;
+                case PIECE_ROOK:
+                    value = 'R';
+                    break;
+                case PIECE_KNIGHT:
+                    value = 'N';
+                    break;
+                case PIECE_BISHOP:
+                    value = 'B';
+                    break;
+                case PIECE_KING:
+                    value = 'K';
+                    break;
+                case PIECE_QUEEN:
+                    value = 'Q';
+                    break;
+                default:
+                    value = '-';
+                    break;
                 }
 
                 printf(" %c ", value);
 
-                if (file == 7) printf("\n");
+                if (file == 7)
+                    printf("\n");
             }
         }
     }
+
+    printf("\n \n");
 }
