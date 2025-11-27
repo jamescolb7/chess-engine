@@ -166,6 +166,66 @@ int find_piece(struct chess_move *move, struct chess_board *board)
     {
         //Check all pieces diagonally from the end square
         case PIECE_BISHOP:
+            //RIGHT_UP CHECK
+            for (int i = 1; i<(8-move->end_coordinate.file); i++)
+            {
+                if (board->[move->end_coordinate.rank+i][move->end_coordinate.file+i]->data.piece_type==PIECE_BISHOP && board->[move->end_coordinate.rank+i][move->end_coordinate.file+i]->data.piece_color==board->[move->end_coordinate.rank][move->end_coordinate.file]->data.piece_color)
+                {
+                    if (move->end_coordinate.file+i==move->end_coordinate.ambiguity_identifier)
+                    {
+                        total_pieces++;
+                    }
+                }
+                else if (board->[move->end_coordinate.rank+i][move->end_coordinate.file+i]->data.piece_type != EMPTY_SPOT)
+                {
+                    i=8;
+                }
+            }
+            //RIGHT_DOWN CHECK
+            for (int i = 1; i<(8-move->end_coordinate.file); i++)
+            {
+                if (board->[move->end_coordinate.rank-i][move->end_coordinate.file+i]->data.piece_type==PIECE_BISHOP && board->[move->end_coordinate.rank-i][move->end_coordinate.file+i]->data.piece_color==board->[move->end_coordinate.rank][move->end_coordinate.file]->data.piece_color
+                {
+                    if (move->end_coordinate.file+i==move->end_coordinate.ambiguity_identifier)
+                    {
+                        total_pieces++;
+                    }
+                }
+                else if (board->[move->end_coordinate.rank-i][move->end_coordinate.file+i]->data.piece_type != EMPTY_SPOT)
+                {
+                    i=8;
+                }
+            }
+            //LEFT_UP CHECK
+            for (int i = 1; i<move->end_coordinate.file+1; i++)
+            {
+                if (board->[move->end_coordinate.rank+i][move->end_coordinate.file-i]->data.piece_type==PIECE_BISHOP && board->[move->end_coordinate.rank+i][move->end_coordinate.file-i]->data.piece_color==board->[move->end_coordinate.rank][move->end_coordinate.file]->data.piece_color)
+                {
+                    if (move->end_coordinate.file+i==move->end_coordinate.ambiguity_identifier)
+                    {
+                        total_pieces++;
+                    }
+                }
+                else if (board->[move->end_coordinate.rank+i][move->end_coordinate.file-i]->data.piece_type != EMPTY_SPOT)
+                {
+                    i=8;
+                }
+            }
+            //LEFT_DOWN CHECK
+            for (int i = 1; i<move->end_coordinate.file+1; i++)
+            {
+                if (board->[move->end_coordinate.rank-i][move->end_coordinate.file-i]->data.piece_type==PIECE_BISHOP && board->[move->end_coordinate.rank-i][move->end_coordinate.file-i]->data.piece_color==board->[move->end_coordinate.rank][move->end_coordinate.file]->data.piece_color)
+                {
+                    if (move->end_coordinate.file+i==move->end_coordinate.ambiguity_identifier)
+                    {
+                        total_pieces++;
+                    }
+                }
+                else if (board->[move->end_coordinate.rank-i][move->end_coordinate.file-i]->data.piece_type != EMPTY_SPOT)
+                {
+                    i=8;
+                }
+            }
             break;
         
         //Check all pieces orthagonally from the end square
