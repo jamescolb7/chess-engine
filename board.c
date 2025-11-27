@@ -158,34 +158,84 @@ void update_threat_range(struct chess_board *board)
     }
 }
 
-void board_complete_move(const struct chess_board *board, struct chess_move *move)
+//Returns the number of pieces of a specific type (Specified in move) that can move to a specific point. If the value is 2 it would prompt an error on an unambiguous move, or an ambiguous knight move
+int find_piece(struct chess_move *move, struct chess_board *board)
 {
-    update_threat_range(board);
-    if (0 > move->end_coordinate.file > 7 || 0 > move->end_coordinate.rank > 7 || 0 > move->end_coordinate.ambiguity_identifier > 7)
-        panicf("File (%d) or rank (%d) out of index range", move->end_coordinate.file, move->end_coordinate.rank);
-    // Moves will be completed based on what type of move was input, this makes checks a lot easier
+    int total_pieces = 0;
     switch (move->piece_type)
     {
+        //Check all pieces diagonally from the end square
+        case PIECE_BISHOP:
+            break;
+        
+        //Check all pieces orthagonally from the end square
+        case PIECE_ROOK:
+            break;
+
+        //Check the 8 squares around the end square
+        case PIECE_KNIGHT:
+            break;
+        
+        //Repeat the same logic from bishops and rooks, together!
+        case PIECE_QUEEN:
+            break;
+        
+        //Check all 8 spaces around the king
+        case PIECE_KING:
+            break;
+    }
+    return total_pieces;
+}
+
+void board_complete_move(struct chess_board *board, struct chess_move *move)
+{
+    //update_threat_range(board);
+    // Moves will be completed based on what type of move was input, this makes checks a lot easier
+    switch (move->move_type)
+    {
+    //Very long definition of how a pawn moves. TODO Other pieces will be found using an "int find_piece()" which will return how many of a specific piece could legally move to a square
+    //This checks that the indicated move is not on the board edge (No pawns available), then it checks if there is a pawn a space behind it, and if the end square is in the centre, it checks two spaces.
+    //If now pawn is found, it is a move completion error.
     case PAWN_MOVE:
         switch (board->next_move_player)
         {
         case PLAYER_WHITE:
-            if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_color == PLAYER_WHITE)
-            {
-                move->start_coordinate.rank = move->end_coordinate.rank - 1;
-                move->start_coordinate.file = move->end_coordinate.file;
-            }
+            if ((move->end_coordinate.rank - 1) < 0)
+                panicf("Move completion error: White Pawn to %c%d", move->end_coordinate.file+'a', move->end_coordinate.rank);
+            else if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_color == PLAYER_WHITE)
+                {
+                    move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                    move->start_coordinate.file = move->end_coordinate.file;
+                    board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved=false;
+                }
             else if (move->end_coordinate.rank == 4 && board->data[move->end_coordinate.rank - 2][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank - 2][move->end_coordinate.file].piece_color == PLAYER_WHITE)
             {
                 move->start_coordinate.rank = move->end_coordinate.rank - 2;
                 move->start_coordinate.file = move->end_coordinate.file;
+                board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved=true;
+                //Ensure that whenever a pawn moves singly, it turns Just double moved to false
             }
             else
-                panicf("move completion error: White Pawn to %d%d", move->end_coordinate.file, move->end_coordinate.rank);
+                panicf("move completion error: White Pawn to %c%d", move->end_coordinate.file+'a', move->end_coordinate.rank);
             break;
 
         case PLAYER_BLACK:
-
+            if ((move->end_coordinate.rank + 1) < 0)
+                panicf("Move completion error: Black Pawn to %c%d", move->end_coordinate.file+'a', move->end_coordinate.rank); 
+            else if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_color == PLAYER_BLACK)
+                {
+                    move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                    move->start_coordinate.file = move->end_coordinate.file;
+                    board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved=false;
+                }
+            else if (move->end_coordinate.rank == 4 && board->data[move->end_coordinate.rank + 2][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank + 2][move->end_coordinate.file].piece_color == PLAYER_BLACK)
+            {
+                move->start_coordinate.rank = move->end_coordinate.rank - 2;
+                move->start_coordinate.file = move->end_coordinate.file;
+                board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved=true;
+            }
+            else
+                panicf("move completion error: Black Pawn to %c%d", move->end_coordinate.file+'a', move->end_coordinate.rank);
             break;
         }
         break;

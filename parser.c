@@ -6,13 +6,13 @@
 
 bool parse_move(struct chess_move *move)
 {
-    char *valid_inputs="QRNBKabcdefghx=12345679";
+    char *valid_inputs = "QRNBKabcdefghx=12345678";
     // Get the first character of the move, ignoring any initial spaces.
     char c;
 
     // Creates space on the heap for the string which will store the notation input
     char *notation = malloc(sizeof(char) * 2);
-    if (notation == NULL) 
+    if (notation == NULL)
         return false;
     notation[1] = '\0';
     // Initialises some variables for later use
@@ -61,27 +61,28 @@ bool parse_move(struct chess_move *move)
     // Takes the rest of the input into the string, dynamically allocating new memory in the string. Stops when it gets to a space, and puts it back in as the spaces will be removed in the next run of parser.
     do
     {
-        for_flag=false;
+        for_flag = false;
         c = getc(stdin);
-        for (int i=0;i<23;i++)
+        // Checks that the character is a valid input against a list of all valid input characters
+        for (int i = 0; i < 23; i++)
         {
-            if (valid_inputs[i]==c)
-                for_flag=true;
+            if (valid_inputs[i] == c)
+                for_flag = true;
         }
-        if (c == ' ' || c == '\n' || c=='\r')
+        if (c == ' ' || c == '\n' || c == '\r')
         {
             ungetc(c, stdin);
             flag = false;
         }
-        else if (for_flag==true)
+        else if (for_flag == true)
         {
             length = strnlen(notation, 1 + length);
             notation = realloc(notation, sizeof(char) * length + 2 * sizeof(char));
             notation[length + 1] = '\0';
             notation[length] = c;
         }
-        else if (for_flag==false)
-            panicf("Parse error at character %c\n",c);
+        else if (for_flag == false)
+            panicf("Parse error at character %c\n", c);
     } while (flag == true);
     length++;
     puts(notation);
@@ -150,6 +151,14 @@ bool parse_move(struct chess_move *move)
             break;
         }
     }
-    return (true);
+    //Makes sure that the file, rank, and ambiguity identifier are within expected values (0-7 inclusive), and if not returns a parse error of the offending character
+    if (move->end_coordinate.ambiguity_identifier < 0 || move->end_coordinate.ambiguity_identifier > 7)
+        panicf("Parse error at character %c", move->end_coordinate.ambiguity_identifier + 'a');
+    if (move->end_coordinate.file < 0 || move->end_coordinate.file > 7)
+        panicf("Parse error at character %c", move->end_coordinate.file + 'a');
+    if (move->end_coordinate.rank < 0 || move->end_coordinate.rank > 7)
+        panicf("Parse error at character %c", move->end_coordinate.rank + '1');
+    // Frees the malloc storage on the heap
     free(notation);
+    return (true);
 }
