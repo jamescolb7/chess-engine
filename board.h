@@ -37,7 +37,7 @@ enum move_type
     LONG_CASTLE,
 };
 
-//Capabilities for checking en passant and castling.
+// Capabilities for checking en passant and castling.
 struct piece_capabilities
 {
     bool just_double_moved;
@@ -47,7 +47,7 @@ struct piece_capabilities
 // Gets a lowercase string denoting the piece type.
 const char *piece_string(enum chess_piece piece);
 
-//Converting numbers to letters (i.e. 1 is a, 2 is b, etc) and the reverse
+// Converting numbers to letters (i.e. 1 is a, 2 is b, etc) and the reverse
 const char number_letter(int number);
 
 const int letter_number(char letter);
@@ -55,12 +55,13 @@ const int letter_number(char letter);
 // Struct type that stores the rank and file
 struct board_coordinate
 {
-    //Coordinates are given for array indecies, i.e. A move to the square e4 would be file = 4, rank = 3, since the arrays index at 0.
-    //Rank is a row, and is the NUMERICAL VALUE in the coordinate
+    // Coordinates are given for array indecies, i.e. A move to the square e4 would be file = 4, rank = 3, since the arrays index at 0.
+    // Rank is a row, and is the NUMERICAL VALUE in the coordinate
     int rank;
-    //File is a column, and is the CHARACTER VALUE in the coordinate
+    // File is a column, and is the CHARACTER VALUE in the coordinate
     int file;
-
+    // Ambiguity Identifier indicates which file the move started from
+    int ambiguity_identifier;
 };
 
 struct board_spot
@@ -68,9 +69,9 @@ struct board_spot
     enum chess_piece piece_type;
     enum chess_player piece_color;
     struct board_coordinate coordinate;
-    enum chess_player threatened_by;
-    // bool black_threatened;
-    // bool white_threatened;
+    // enum chess_player threatened_by;
+    bool black_threatened;
+    bool white_threatened;
     struct piece_capabilities capabilities;
 };
 
@@ -81,7 +82,7 @@ struct chess_move
     struct board_coordinate start_coordinate;
     //Ambiguity Identifier indicates which file the move started from
     int ambiguity_identifier;
-    bool ambiguity_check;;
+    bool ambiguity_check;
     enum move_type move_type;
 };
 
@@ -90,7 +91,7 @@ struct chess_board
     enum chess_player next_move_player;
     // TODO: what other fields are needed?
     // struct board_coordinate starting_square;
-    //Board data is done rank, file
+    // Board data is done rank, file
     struct board_spot data[8][8];
 };
 
@@ -114,7 +115,10 @@ void board_apply_move(struct chess_board *board, const struct chess_move *move);
 // - draw by stalemate
 void board_summarize(const struct chess_board *board);
 
-//Method for displaying the board state (testing only)
+// Method for displaying the board state (testing only)
 void board_print(const struct chess_board *board);
+
+// Method to check the board for threats, applying which spots are in danger
+void update_threat_range(struct chess_board *board);
 
 #endif
