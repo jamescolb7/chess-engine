@@ -94,13 +94,13 @@ void board_initialize(struct chess_board *board)
                 piece_type = PIECE_PAWN;
             }
 
-            if (rank == 4 && file == 3)
+            if (rank == 3 && file == 3)
             {
                 piece_color = PLAYER_WHITE;
                 piece_type = PIECE_BISHOP;
             }
 
-            if (rank == 4 && file == 5)
+            if (rank == 5 && file == 5)
             {
                 piece_color = PLAYER_BLACK;
                 piece_type = PIECE_KING;
@@ -131,12 +131,23 @@ bool has_piece(struct chess_board *board, int rank, int file, enum chess_player 
 {
     if (rank < 0 || rank > 7 || file < 0 || file > 7)
         return false;
-    return board->data[rank][file].piece_color != color && board->data[rank][file].piece_color != PLAYER_NONE;
+
+    // Prevent the threat from going through any pieces, unless it is an enemy king
+    struct board_spot spot = board->data[rank][file];
+    if (spot.piece_type == EMPTY_SPOT || (spot.piece_type == PIECE_KING && spot.piece_color != color))
+    {
+        return false;
+    }
+    else
+    {
+        return true;
+    }
 }
 
 void update_threat(struct chess_board *board, int rank, int file, enum chess_player color)
 {
-    if (rank < 0 || rank > 7 || file < 0 || file > 7 || board->data[rank][file].piece_color == color)
+    //|| board->data[rank][file].piece_color == color
+    if (rank < 0 || rank > 7 || file < 0 || file > 7)
         return;
 
     if (color == PLAYER_BLACK)
@@ -157,18 +168,18 @@ void threat_hv(struct chess_board *board, int rank, int file, enum chess_player 
     for (int i = 0; i < 7 - rank; i++)
     {
         printf("%i", has_piece(board, rank + i + 1, file, color));
+        update_threat(board, rank + i + 1, file, color);
         if (has_piece(board, rank + i + 1, file, color))
             break;
-        update_threat(board, rank + i + 1, file, color);
     }
 
     // Below the piece
 
     for (int i = 0; i < rank; i++)
     {
+        update_threat(board, rank - i - 1, file, color);
         if (has_piece(board, rank - i - 1, file, color))
             break;
-        update_threat(board, rank - i - 1, file, color);
     }
 
     // Update files
@@ -176,29 +187,18 @@ void threat_hv(struct chess_board *board, int rank, int file, enum chess_player 
     // Left side
     for (int i = 0; i < file; i++)
     {
+        update_threat(board, rank, file - i - 1, color);
         if (has_piece(board, rank, file - i - 1, color))
             break;
-        update_threat(board, rank, file - i - 1, color);
     }
 
     // Right side
     for (int i = 0; i < 7 - file; i++)
     {
+        update_threat(board, rank, file + i + 1, color);
         if (has_piece(board, rank, file + i + 1, color))
             break;
-        update_threat(board, rank, file + i + 1, color);
     }
-
-    // for (int i = 0; i < 8; i++)
-    // {
-    //     update_threat(board, i, file, color);
-    // }
-
-    // // Update files
-    // for (int i = 0; i < 8; i++)
-    // {
-    //     update_threat(board, rank, i, color);
-    // }
 }
 
 void threat_diagonal(struct chess_board *board, int rank, int file, enum chess_player color)
@@ -209,34 +209,34 @@ void threat_diagonal(struct chess_board *board, int rank, int file, enum chess_p
     // Top right
     for (int i = 0; i < 8 - file; i++)
     {
+        update_threat(board, rank + i + 1, file + i + 1, color);
         if (has_piece(board, rank + i + 1, file + i + 1, color))
             break;
-        update_threat(board, rank + i + 1, file + i + 1, color);
     }
 
     // Bottom right
     for (int i = 0; i < 8 - file; i++)
     {
+        update_threat(board, rank - i - 1, file + i + 1, color);
         if (has_piece(board, rank - i - 1, file + i + 1, color))
             break;
-        update_threat(board, rank - i - 1, file + i + 1, color);
     }
 
     // Left side diagonals
     // Top left
     for (int i = 0; i < file; i++)
     {
+        update_threat(board, rank + i + 1, file - i - 1, color);
         if (has_piece(board, rank + i + 1, file - i - 1, color))
             break;
-        update_threat(board, rank + i + 1, file - i - 1, color);
     }
 
     // Bottom left
     for (int i = 0; i < file; i++)
     {
+        update_threat(board, rank - i - 1, file - i - 1, color);
         if (has_piece(board, rank - i - 1, file - i - 1, color))
             break;
-        update_threat(board, rank - i - 1, file - i - 1, color);
     }
 }
 
@@ -254,38 +254,95 @@ void update_threat_range(struct chess_board *board)
             switch (piece_type)
             {
             case PIECE_PAWN:
-                break;
+                // break;
                 // Checking diagonally, either in the direction up or down, depending if it is white or black (1 cell vertical)
                 int rank_index = rank + (spot.piece_color == PLAYER_WHITE ? 1 : -1);
-                update_threat(board, rank_index, file + 1, piece_color);
-                update_threat(board, rank_index, file - 1, piece_color);
+                if (!has_piece(board, rank_index, file + 1, piece_color))
+                    update_threat(board, rank_index, file + 1, piece_color);
+                if (!has_piece(board, rank_index, file - 1, piece_color))
+                    update_threat(board, rank_index, file - 1, piece_color);
+
                 break;
             case PIECE_BISHOP:
                 // break;
                 threat_diagonal(board, rank, file, piece_color);
                 break;
             case PIECE_ROOK:
-                break;
+                // break;
                 threat_hv(board, rank, file, piece_color);
                 break;
             case PIECE_QUEEN:
-                break;
+                // break;
                 threat_hv(board, rank, file, piece_color);
                 threat_diagonal(board, rank, file, piece_color);
                 break;
             case PIECE_KING:
-                break;
+                // break;
                 for (int i = 0; i < 3; i++)
                 {
-                    update_threat(board, rank + 1, file - 1 + i, piece_color);
-                    update_threat(board, rank - 1, file - 1 + i, piece_color);
+                    if (!has_piece(board, rank + 1, file - 1 + i, piece_color))
+                        update_threat(board, rank + 1, file - 1 + i, piece_color);
+                    if (!has_piece(board, rank - 1, file - 1 + i, piece_color))
+                        update_threat(board, rank - 1, file - 1 + i, piece_color);
                 }
-                update_threat(board, rank, file - 1, piece_color);
-                update_threat(board, rank, file + 1, piece_color);
-                break;
-            case PIECE_KNIGHT:
+                if (!has_piece(board, rank, file - 1, piece_color))
+                    update_threat(board, rank, file - 1, piece_color);
+                if (!has_piece(board, rank, file + 1, piece_color))
+                    update_threat(board, rank, file + 1, piece_color);
 
                 break;
+            case PIECE_KNIGHT:
+                // Above knight
+                int up_occ[2] = {0, 0};
+
+                for (int i = 0; i < 2; i++)
+                {
+                    if (has_piece(board, rank + i + 1, file, piece_color))
+                    {
+                        up_occ[i] = 1;
+                    }
+                }
+
+                // The first above knight
+                if (!up_occ[0])
+                {
+                    // Left/right sides
+                    update_threat(board, rank + 1, file + 2, piece_color);
+                    update_threat(board, rank + 1, file - 2, piece_color);
+
+                    // Second above knight
+                    if (!up_occ[1])
+                    {
+                        update_threat(board, rank + 2, file + 1, piece_color);
+                        update_threat(board, rank + 2, file - 1, piece_color);
+                    }
+                }
+
+                // Below knight
+                int down_occ[2] = {0, 0};
+
+                for (int i = 0; i < 2; i++)
+                {
+                    if (has_piece(board, rank - i - 1, file, piece_color))
+                    {
+                        down_occ[i] = 1;
+                    }
+                }
+
+                // The first below knight
+                if (!down_occ[0])
+                {
+                    // Left/right sides
+                    update_threat(board, rank - 1, file + 2, piece_color);
+                    update_threat(board, rank - 1, file - 2, piece_color);
+
+                    // Second below knight
+                    if (!down_occ[1])
+                    {
+                        update_threat(board, rank - 2, file + 1, piece_color);
+                        update_threat(board, rank - 2, file - 1, piece_color);
+                    }
+                }
             }
         }
     }
