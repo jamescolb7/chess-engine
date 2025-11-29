@@ -7,8 +7,9 @@ int main()
     struct chess_board board;
     board_initialize(&board);
 
+    update_threat_range(&board);
     board_print(&board);
-    
+
     struct chess_move move;
     while (parse_move(&move))
     {
