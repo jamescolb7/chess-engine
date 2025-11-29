@@ -348,144 +348,926 @@ void update_threat_range(struct chess_board *board)
     }
 }
 
-//Returns the number of pieces of a specific type (Specified in move) that can move to a specific point. If the value is 2 it would prompt an error on an unambiguous move, or an ambiguous knight move
+// Returns the number of pieces of a specific type (Specified in move) that can move to a specific point. If the value is 2 it would prompt an error on an unambiguous move, or an ambiguous knight move
 int find_piece(struct chess_move *move, struct chess_board *board)
 {
     int total_pieces = 0;
     switch (move->piece_type)
     {
-        //Check all pieces diagonally from the end square
-        case PIECE_BISHOP:
-            //RIGHT_UP CHECK
-            for (int i = 1; i<(8-move->end_coordinate.file); i++)
+    // Check all pieces diagonally from the end square
+    case PIECE_BISHOP:
+        // RIGHT_UP CHECK (Increase Rank and File)
+        for (int i = 1; i < (8 - move->end_coordinate.file) && i<(8-move->end_coordinate.rank); i++)
+        {
+            // Checks every tile in the up right direction. If it has a bishop of the same colour on that tile, then it passes true.
+            if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file + i].piece_type == PIECE_BISHOP && board->data[move->end_coordinate.rank + i][move->end_coordinate.file + i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
             {
-                if (board->[move->end_coordinate.rank+i][move->end_coordinate.file+i]->data.piece_type==PIECE_BISHOP && board->[move->end_coordinate.rank+i][move->end_coordinate.file+i]->data.piece_color==board->[move->end_coordinate.rank][move->end_coordinate.file]->data.piece_color)
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
                 {
-                    if (move->end_coordinate.file+i==move->end_coordinate.ambiguity_identifier)
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank + i;
+                    move->start_coordinate.file = move->end_coordinate.file + i;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file + i == move->ambiguity_identifier)
                     {
                         total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank + i;
+                        move->start_coordinate.file = move->end_coordinate.file + i;
                     }
                 }
-                else if (board->[move->end_coordinate.rank+i][move->end_coordinate.file+i]->data.piece_type != EMPTY_SPOT)
-                {
-                    i=8;
-                }
             }
-            //RIGHT_DOWN CHECK
-            for (int i = 1; i<(8-move->end_coordinate.file); i++)
+            else if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file + i].piece_type != EMPTY_SPOT)
             {
-                if (board->[move->end_coordinate.rank-i][move->end_coordinate.file+i]->data.piece_type==PIECE_BISHOP && board->[move->end_coordinate.rank-i][move->end_coordinate.file+i]->data.piece_color==board->[move->end_coordinate.rank][move->end_coordinate.file]->data.piece_color
+                i = 8;
+            }
+        }
+        // RIGHT_DOWN CHECK (Decrese Rank, Increase File)
+        for (int i = 1; i < (8 - move->end_coordinate.file) && i<move->end_coordinate.rank+1; i++)
+        {
+            // Checks every tile in the up right direction. If it has a bishop of the same colour on that tile, then it passes true.
+            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file + i].piece_type == PIECE_BISHOP && board->data[move->end_coordinate.rank - i][move->end_coordinate.file + i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
                 {
-                    if (move->end_coordinate.file+i==move->end_coordinate.ambiguity_identifier)
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank - i;
+                    move->start_coordinate.file = move->end_coordinate.file + i;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file + i == move->ambiguity_identifier)
                     {
                         total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank - i;
+                        move->start_coordinate.file = move->end_coordinate.file + i;
                     }
                 }
-                else if (board->[move->end_coordinate.rank-i][move->end_coordinate.file+i]->data.piece_type != EMPTY_SPOT)
-                {
-                    i=8;
-                }
             }
-            //LEFT_UP CHECK
-            for (int i = 1; i<move->end_coordinate.file+1; i++)
+            else if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file + i].piece_type != EMPTY_SPOT)
             {
-                if (board->[move->end_coordinate.rank+i][move->end_coordinate.file-i]->data.piece_type==PIECE_BISHOP && board->[move->end_coordinate.rank+i][move->end_coordinate.file-i]->data.piece_color==board->[move->end_coordinate.rank][move->end_coordinate.file]->data.piece_color)
+                i = 8;
+            }
+        }
+        // LEFT_UP CHECK (Increase Rank, Decrease File)
+        for (int i = 1; i < (move->end_coordinate.file + 1) && i<(8-move->end_coordinate.rank); i++)
+        {
+            // Checks every tile in the up right direction. If it has a bishop of the same colour on that tile, then it passes true.
+            if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file - i].piece_type == PIECE_BISHOP && board->data[move->end_coordinate.rank + i][move->end_coordinate.file - i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
                 {
-                    if (move->end_coordinate.file+i==move->end_coordinate.ambiguity_identifier)
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank + i;
+                    move->start_coordinate.file = move->end_coordinate.file - i;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file - i == move->ambiguity_identifier)
                     {
                         total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank + i;
+                        move->start_coordinate.file = move->end_coordinate.file - i;
                     }
                 }
-                else if (board->[move->end_coordinate.rank+i][move->end_coordinate.file-i]->data.piece_type != EMPTY_SPOT)
-                {
-                    i=8;
-                }
             }
-            //LEFT_DOWN CHECK
-            for (int i = 1; i<move->end_coordinate.file+1; i++)
+            else if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file - i].piece_type != EMPTY_SPOT)
             {
-                if (board->[move->end_coordinate.rank-i][move->end_coordinate.file-i]->data.piece_type==PIECE_BISHOP && board->[move->end_coordinate.rank-i][move->end_coordinate.file-i]->data.piece_color==board->[move->end_coordinate.rank][move->end_coordinate.file]->data.piece_color)
+                i = 8;
+            }
+        }
+        // LEFT_DOWN CHECK (Decrease Rank, Decrease File)
+        for (int i = 1; i < move->end_coordinate.file+1 && i<move->end_coordinate.rank+1; i++)
+        {
+            // Checks every tile in the up right direction. If it has a bishop of the same colour on that tile, then it passes true.
+            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file - i].piece_type == PIECE_BISHOP && board->data[move->end_coordinate.rank - i][move->end_coordinate.file - i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
                 {
-                    if (move->end_coordinate.file+i==move->end_coordinate.ambiguity_identifier)
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank - i;
+                    move->start_coordinate.file = move->end_coordinate.file - i;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file - i == move->ambiguity_identifier)
                     {
                         total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank - i;
+                        move->start_coordinate.file = move->end_coordinate.file - i;
                     }
                 }
-                else if (board->[move->end_coordinate.rank-i][move->end_coordinate.file-i]->data.piece_type != EMPTY_SPOT)
-                {
-                    i=8;
-                }
             }
-            break;
-        
-        //Check all pieces orthagonally from the end square
-        case PIECE_ROOK:
-            break;
+            else if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file - i].piece_type != EMPTY_SPOT)
+            {
+                i = 8;
+            }
+        }
+        break;
 
-        //Check the 8 squares around the end square
-        case PIECE_KNIGHT:
-            break;
-        
-        //Repeat the same logic from bishops and rooks, together!
-        case PIECE_QUEEN:
-            break;
-        
-        //Check all 8 spaces around the king
-        case PIECE_KING:
-            break;
+    // Check all pieces orthagonally from the end square
+    case PIECE_ROOK:
+        // Check Up (Increase rank)
+        for (int i = 1; i < 8 - move->end_coordinate.rank; i++)
+        {
+            if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file].piece_type == PIECE_ROOK && board->data[move->end_coordinate.rank + i][move->end_coordinate.file].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank + i;
+                    move->start_coordinate.file = move->end_coordinate.file;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank + i;
+                        move->start_coordinate.file = move->end_coordinate.file;
+                    }
+                }
+            }
+            else if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file].piece_type != EMPTY_SPOT)
+            {
+                i = 8;
+            }
+        }
+        // Check Right (Increase file)
+        for (int i = 1; i < 8 - move->end_coordinate.file; i++)
+        {
+            if (board->data[move->end_coordinate.rank][move->end_coordinate.file + i].piece_type == PIECE_ROOK && board->data[move->end_coordinate.rank][move->end_coordinate.file + i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank;
+                    move->start_coordinate.file = move->end_coordinate.file + i;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file + i == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank;
+                        move->start_coordinate.file = move->end_coordinate.file + i;
+                    }
+                }
+            }
+            else if (board->data[move->end_coordinate.rank][move->end_coordinate.file + i].piece_type != EMPTY_SPOT)
+            {
+                i = 8;
+            }
+        }
+        // Check Down (Decrease Rank)
+        for (int i = 1; i <= move->end_coordinate.rank; i++)
+        {
+            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file].piece_type == PIECE_ROOK && board->data[move->end_coordinate.rank - i][move->end_coordinate.file].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank - i;
+                    move->start_coordinate.file = move->end_coordinate.file;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank - i;
+                        move->start_coordinate.file = move->end_coordinate.file;
+                    }
+                }
+            }
+            else if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file].piece_type != EMPTY_SPOT)
+            {
+                i = 8;
+            }
+        }
+        // Check Left (Decrease File)
+        for (int i = 1; i <= move->end_coordinate.rank; i++)
+        {
+            if (board->data[move->end_coordinate.rank][move->end_coordinate.file - i].piece_type == PIECE_ROOK && board->data[move->end_coordinate.rank][move->end_coordinate.file - i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank;
+                    move->start_coordinate.file = move->end_coordinate.file - i;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file + i == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank;
+                        move->start_coordinate.file = move->end_coordinate.file - i;
+                    }
+                }
+            }
+            else if (board->data[move->end_coordinate.rank][move->end_coordinate.file - i].piece_type != EMPTY_SPOT)
+            {
+                i = 8;
+            }
+        }
+        break;
+
+    // Check the 8 squares around the end square
+    case PIECE_KNIGHT:
+        //Checking all 8 squares individually is a hacky solution, but I am fucking tired as shit and I don't care anymore
+        //This checks each square individually, unless that square index is out of range.
+        //Top-Top Right Square Check (Rank+2, File +1)
+        if (move->end_coordinate.rank+2<8 && move->end_coordinate.file+1<8)
+        {
+            if (board->data[move->end_coordinate.rank + 2][move->end_coordinate.file + 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank + 2][move->end_coordinate.file + 1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank + 2;
+                    move->start_coordinate.file = move->end_coordinate.file + 1;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file + 1 == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank + 2;
+                        move->start_coordinate.file = move->end_coordinate.file + 1;
+                    }
+                }
+            }
+        }
+        //Lower-Top Right Square Check (Rank+1, File +2)
+        if (move->end_coordinate.rank+1<8 && move->end_coordinate.file+2<8)
+        {
+            if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file + 2].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file + 2].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank + 1;
+                    move->start_coordinate.file = move->end_coordinate.file + 2;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file + 2 == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank + 1;
+                        move->start_coordinate.file = move->end_coordinate.file + 2;
+                    }
+                }
+            }
+        }
+        //Top-Lower Right Square Check (Rank-1, File +2)
+        if (move->end_coordinate.rank-1>=0 && move->end_coordinate.file+2<8)
+        {
+            if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file + 2].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file + 2].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                    move->start_coordinate.file = move->end_coordinate.file + 2;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file + 2 == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                        move->start_coordinate.file = move->end_coordinate.file + 2;
+                    }
+                }
+            }
+        }
+        //Lower-Lower Right Square Check (Rank -2, File +1)
+        if (move->end_coordinate.rank-2>=0 && move->end_coordinate.file+1<8)
+        {
+            if (board->data[move->end_coordinate.rank - 2][move->end_coordinate.file + 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank - 2][move->end_coordinate.file + 1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank - 2;
+                    move->start_coordinate.file = move->end_coordinate.file + 1;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file + 1 == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank - 2;
+                        move->start_coordinate.file = move->end_coordinate.file + 1;
+                    }
+                }
+            }
+        }
+        //Top-Top Left Square Check (Rank+2, File -1)
+        if (move->end_coordinate.rank+2<8 && move->end_coordinate.file-1>=0)
+        {
+            if (board->data[move->end_coordinate.rank + 2][move->end_coordinate.file - 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank + 2][move->end_coordinate.file - 1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank + 2;
+                    move->start_coordinate.file = move->end_coordinate.file - 1;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file - 1 == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank + 2;
+                        move->start_coordinate.file = move->end_coordinate.file - 1;
+                    }
+                }
+            }
+        }
+        //Lower-Top Left Square Check (Rank+1, File-2)
+        if (move->end_coordinate.rank+1<8 && move->end_coordinate.file+2>=0)
+        {
+            if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file - 2].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file - 2].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank + 1;
+                    move->start_coordinate.file = move->end_coordinate.file - 2;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file - 2 == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank + 1;
+                        move->start_coordinate.file = move->end_coordinate.file - 2;
+                    }
+                }
+            }
+        }
+        //Top-Lower Left Square Check (Rank -1, File -2)
+        if (move->end_coordinate.rank-1>=0 && move->end_coordinate.file-2>=0)
+        {
+            if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file - 2].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file - 2].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                    move->start_coordinate.file = move->end_coordinate.file - 2;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file - 2 == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                        move->start_coordinate.file = move->end_coordinate.file - 2;
+                    }
+                }
+            }
+        }
+        //Lower-Lower Left Square Check (Rank -2, File -1 )
+        if (move->end_coordinate.rank-2>=0 && move->end_coordinate.file-1>=0)
+        {
+            if (board->data[move->end_coordinate.rank - 2][move->end_coordinate.file - 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank - 2][move->end_coordinate.file - 1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank - 2;
+                    move->start_coordinate.file = move->end_coordinate.file - 1;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file - 1 == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank - 2;
+                        move->start_coordinate.file = move->end_coordinate.file - 1;
+                    }
+                }
+            }
+        }
+        break;
+
+    // Repeat the same logic from bishops and rooks, together!
+    case PIECE_QUEEN:
+        // RIGHT_UP CHECK (Increase Rank and File)
+        for (int i = 1; i < (8 - move->end_coordinate.file)&& i<(8-move->end_coordinate.rank); i++)
+        {
+            // Checks every tile in the up right direction. If it has a bishop of the same colour on that tile, then it passes true.
+            if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file + i].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank + i][move->end_coordinate.file + i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank + i;
+                    move->start_coordinate.file = move->end_coordinate.file + i;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file + i == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank + i;
+                        move->start_coordinate.file = move->end_coordinate.file + i;
+                    }
+                }
+            }
+            else if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file + i].piece_type != EMPTY_SPOT)
+            {
+                i = 8;
+            }
+        }
+        // RIGHT_DOWN CHECK (Decrese Rank, Increase File)
+        for (int i = 1; i < (8 - move->end_coordinate.file) && i<move->end_coordinate.rank+1; i++)
+        {
+            // Checks every tile in the up right direction. If it has a bishop of the same colour on that tile, then it passes true.
+            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file + i].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank - i][move->end_coordinate.file + i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank - i;
+                    move->start_coordinate.file = move->end_coordinate.file + i;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file + i == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank - i;
+                        move->start_coordinate.file = move->end_coordinate.file + i;
+                    }
+                }
+            }
+            else if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file + i].piece_type != EMPTY_SPOT)
+            {
+                i = 8;
+            }
+        }
+        // LEFT_UP CHECK (Increase Rank, Decrease File)
+        for (int i = 1; i < move->end_coordinate.file + 1 && i<(8-move->end_coordinate.rank); i++)
+        {
+            // Checks every tile in the up right direction. If it has a bishop of the same colour on that tile, then it passes true.
+            if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file - i].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank + i][move->end_coordinate.file - i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank + i;
+                    move->start_coordinate.file = move->end_coordinate.file - i;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file - i == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank + i;
+                        move->start_coordinate.file = move->end_coordinate.file - i;
+                    }
+                }
+            }
+            else if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file - i].piece_type != EMPTY_SPOT)
+            {
+                i = 8;
+            }
+        }
+        // LEFT_DOWN CHECK (Decrease Rank, Decrease File)
+        for (int i = 1; i < move->end_coordinate.file + 1 && i<move->end_coordinate.rank+1; i++)
+        {
+            // Checks every tile in the up right direction. If it has a bishop of the same colour on that tile, then it passes true.
+            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file - i].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank - i][move->end_coordinate.file - i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank - i;
+                    move->start_coordinate.file = move->end_coordinate.file - i;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file - i == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank - i;
+                        move->start_coordinate.file = move->end_coordinate.file - i;
+                    }
+                }
+            }
+            else if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file - i].piece_type != EMPTY_SPOT)
+            {
+                i = 8;
+            }
+        }
+        // Check Up (Increase rank)
+        for (int i = 1; i < 8 - move->end_coordinate.rank; i++)
+        {
+            if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank + i][move->end_coordinate.file].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank + i;
+                    move->start_coordinate.file = move->end_coordinate.file;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank + i;
+                        move->start_coordinate.file = move->end_coordinate.file;
+                    }
+                }
+            }
+            else if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file].piece_type != EMPTY_SPOT)
+            {
+                i = 8;
+            }
+        }
+        // Check Right (Increase file)
+        for (int i = 1; i < 8 - move->end_coordinate.file; i++)
+        {
+            if (board->data[move->end_coordinate.rank][move->end_coordinate.file + i].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank][move->end_coordinate.file + i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank;
+                    move->start_coordinate.file = move->end_coordinate.file + i;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file + i == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank;
+                        move->start_coordinate.file = move->end_coordinate.file + i;
+                    }
+                }
+            }
+            else if (board->data[move->end_coordinate.rank][move->end_coordinate.file + i].piece_type != EMPTY_SPOT)
+            {
+                i = 8;
+            }
+        }
+        // Check Down (Decrease Rank)
+        for (int i = 1; i < move->end_coordinate.rank+1; i++)
+        {
+            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank - i][move->end_coordinate.file].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank - i;
+                    move->start_coordinate.file = move->end_coordinate.file;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank - i;
+                        move->start_coordinate.file = move->end_coordinate.file;
+                    }
+                }
+            }
+            else if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file].piece_type != EMPTY_SPOT)
+            {
+                i = 8;
+            }
+        }
+        // Check Left (Decrease File)
+        for (int i = 1; i < move->end_coordinate.rank+1; i++)
+        {
+            if (board->data[move->end_coordinate.rank][move->end_coordinate.file - i].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank][move->end_coordinate.file - i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank;
+                    move->start_coordinate.file = move->end_coordinate.file - i;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file + i == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank;
+                        move->start_coordinate.file = move->end_coordinate.file - i;
+                    }
+                }
+            }
+            else if (board->data[move->end_coordinate.rank][move->end_coordinate.file - i].piece_type != EMPTY_SPOT)
+            {
+                i = 8;
+            }
+        }
+        break;
+
+    // Check all 8 spaces around the square, again doing a hacky solution bc I don't care anymore
+    case PIECE_KING:
+        //Top Right (+1, +1)
+        if (move->end_coordinate.rank+1<8 && move->end_coordinate.file+1<8)
+        {
+            if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file + 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file + 1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank + 1;
+                    move->start_coordinate.file = move->end_coordinate.file + 1;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file + 1 == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank + 1;
+                        move->start_coordinate.file = move->end_coordinate.file + 1;
+                    }
+                }
+            }
+        }
+        //Top Mid (+1, )
+        if (move->end_coordinate.rank+1<8)
+        {
+            if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank + 1;
+                    move->start_coordinate.file = move->end_coordinate.file;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank + 1;
+                        move->start_coordinate.file = move->end_coordinate.file;
+                    }
+                }
+            }
+        }
+        //Top Left (+1, -1)
+        if (move->end_coordinate.rank+1<8 && move->end_coordinate.file-1>=0)
+        {
+            if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file - 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file - 1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank + 1;
+                    move->start_coordinate.file = move->end_coordinate.file - 1;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file - 1 == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank + 1;
+                        move->start_coordinate.file = move->end_coordinate.file - 1;
+                    }
+                }
+            }
+        }
+        //Middle Right ( ,+1)
+        if (move->end_coordinate.file+1<8)
+        {
+            if (board->data[move->end_coordinate.rank][move->end_coordinate.file+1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank][move->end_coordinate.file+1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank;
+                    move->start_coordinate.file = move->end_coordinate.file+1;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file + 1 == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank;
+                        move->start_coordinate.file = move->end_coordinate.file+1;
+                    }
+                }
+            }
+        }
+        //Middle Left ( ,-1)
+        if (move->end_coordinate.file-1>=0)
+        {
+            if (board->data[move->end_coordinate.rank][move->end_coordinate.file-1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank][move->end_coordinate.file-1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank;
+                    move->start_coordinate.file = move->end_coordinate.file-1;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file - 1 == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank;
+                        move->start_coordinate.file = move->end_coordinate.file-1;
+                    }
+                }
+            }
+        }
+        //Bottom Right (-1, +1)
+        if (move->end_coordinate.rank-1>=0 && move->end_coordinate.file+1<8)
+        {
+            if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file + 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file + 1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                    move->start_coordinate.file = move->end_coordinate.file + 1;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file + 1 == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                        move->start_coordinate.file = move->end_coordinate.file + 1;
+                    }
+                }
+            }
+        }
+        //Bottom Mid (-1, )
+        if (move->end_coordinate.rank-1>=0)
+        {
+            if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                    move->start_coordinate.file = move->end_coordinate.file;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                        move->start_coordinate.file = move->end_coordinate.file;
+                    }
+                }
+            }
+        }
+        //Bottom Left (-1, -1)
+        if (move->end_coordinate.rank-1>=0 && move->end_coordinate.file-1>=0)
+        {
+            if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file - 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file - 1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            {
+                // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
+                if (move->ambiguity_check == false)
+                {
+                    total_pieces++;
+                    move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                    move->start_coordinate.file = move->end_coordinate.file - 1;
+                }
+                // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
+                if (move->ambiguity_check == true)
+                {
+                    if (move->end_coordinate.file - 1 == move->ambiguity_identifier)
+                    {
+                        total_pieces++;
+                        move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                        move->start_coordinate.file = move->end_coordinate.file - 1;
+                    }
+                }
+            }
+        }
+        break;
     }
     return total_pieces;
 }
 
 void board_complete_move(struct chess_board *board, struct chess_move *move)
 {
-    //update_threat_range(board);
-    // Moves will be completed based on what type of move was input, this makes checks a lot easier
+    // update_threat_range(board);
+    //  Moves will be completed based on what type of move was input, this makes checks a lot easier
     switch (move->move_type)
     {
-    //Very long definition of how a pawn moves. TODO Other pieces will be found using an "int find_piece()" which will return how many of a specific piece could legally move to a square
-    //This checks that the indicated move is not on the board edge (No pawns available), then it checks if there is a pawn a space behind it, and if the end square is in the centre, it checks two spaces.
-    //If now pawn is found, it is a move completion error.
+    // Very long definition of how a pawn moves. TODO Other pieces will be found using an "int find_piece()" which will return how many of a specific piece could legally move to a square
+    // This checks that the indicated move is not on the board edge (No pawns available), then it checks if there is a pawn a space behind it, and if the end square is in the centre, it checks two spaces.
+    // If now pawn is found, it is a move completion error.
     case PAWN_MOVE:
         switch (board->next_move_player)
         {
         case PLAYER_WHITE:
             if ((move->end_coordinate.rank - 1) < 0)
-                panicf("Move completion error: White Pawn to %c%d", move->end_coordinate.file+'a', move->end_coordinate.rank);
+                panicf("Move completion error: White Pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank);
             else if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_color == PLAYER_WHITE)
-                {
-                    move->start_coordinate.rank = move->end_coordinate.rank - 1;
-                    move->start_coordinate.file = move->end_coordinate.file;
-                    board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved=false;
-                }
+            {
+                move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                move->start_coordinate.file = move->end_coordinate.file;
+                board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved = false;
+            }
             else if (move->end_coordinate.rank == 4 && board->data[move->end_coordinate.rank - 2][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank - 2][move->end_coordinate.file].piece_color == PLAYER_WHITE)
             {
                 move->start_coordinate.rank = move->end_coordinate.rank - 2;
                 move->start_coordinate.file = move->end_coordinate.file;
-                board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved=true;
-                //Ensure that whenever a pawn moves singly, it turns Just double moved to false
+                board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved = true;
+                // Ensure that whenever a pawn moves singly, it turns Just double moved to false
             }
             else
-                panicf("move completion error: White Pawn to %c%d", move->end_coordinate.file+'a', move->end_coordinate.rank);
+                panicf("move completion error: White Pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank);
             break;
 
         case PLAYER_BLACK:
             if ((move->end_coordinate.rank + 1) < 0)
-                panicf("Move completion error: Black Pawn to %c%d", move->end_coordinate.file+'a', move->end_coordinate.rank); 
+                panicf("Move completion error: Black Pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank);
             else if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_color == PLAYER_BLACK)
-                {
-                    move->start_coordinate.rank = move->end_coordinate.rank - 1;
-                    move->start_coordinate.file = move->end_coordinate.file;
-                    board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved=false;
-                }
+            {
+                move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                move->start_coordinate.file = move->end_coordinate.file;
+                board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved = false;
+            }
             else if (move->end_coordinate.rank == 4 && board->data[move->end_coordinate.rank + 2][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank + 2][move->end_coordinate.file].piece_color == PLAYER_BLACK)
             {
                 move->start_coordinate.rank = move->end_coordinate.rank - 2;
                 move->start_coordinate.file = move->end_coordinate.file;
-                board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved=true;
+                board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved = true;
             }
             else
-                panicf("move completion error: Black Pawn to %c%d", move->end_coordinate.file+'a', move->end_coordinate.rank);
+                panicf("move completion error: Black Pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank);
             break;
         }
         break;
