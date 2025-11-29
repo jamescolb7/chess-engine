@@ -102,13 +102,15 @@ bool parse_move(struct chess_move *move)
             move->move_type = PAWN_MOVE;
             move->end_coordinate.file = (notation[0] - 'a');
             move->end_coordinate.rank = (notation[1] - '1');
-            move->end_coordinate.ambiguity_identifier = 0;
+            move->ambiguity_identifier = 0;
+            move->ambiguity_check=false;
             break;
         case 3:
             move->move_type = PIECE_MOVE_UNAMBIG;
             move->end_coordinate.file = (notation[1] - 'a');
             move->end_coordinate.rank = (notation[2] - '1');
-            move->end_coordinate.ambiguity_identifier = 0;
+            move->ambiguity_identifier = 0;
+            move->ambiguity_check=false;
             break;
         case 4:
             if (notation[2] == '=')
@@ -116,7 +118,8 @@ bool parse_move(struct chess_move *move)
                 move->move_type = PAWN_MOVE_AND_PROMOTE;
                 move->end_coordinate.file = (notation[0] - 'a');
                 move->end_coordinate.rank = (notation[1] - '1');
-                move->end_coordinate.ambiguity_identifier = 0;
+                move->ambiguity_identifier = 0;
+                move->ambiguity_check=false;
             }
             else if (notation[1] == 'x')
             {
@@ -124,7 +127,8 @@ bool parse_move(struct chess_move *move)
                 move->move_type = PAWN_CAPTURE;
                 move->end_coordinate.file = (notation[2] - 'a');
                 move->end_coordinate.rank = (notation[3] - '1');
-                move->end_coordinate.ambiguity_identifier = (notation[0] - 'a');
+                move->ambiguity_identifier = (notation[0] - 'a');
+                move->ambiguity_check=true;
             }
             else
             {
@@ -132,7 +136,8 @@ bool parse_move(struct chess_move *move)
                 move->move_type = PIECE_MOVE_AMBIG;
                 move->end_coordinate.file = (notation[2] - 'a');
                 move->end_coordinate.rank = (notation[3] - '1');
-                move->end_coordinate.ambiguity_identifier = (notation[1] - 'a');
+                move->ambiguity_identifier = (notation[1] - 'a');
+                move->ambiguity_check=true;
             }
             break;
         case 5:
@@ -140,20 +145,22 @@ bool parse_move(struct chess_move *move)
             move->move_type = PIECE_CAPTURE;
             move->end_coordinate.file = (notation[3] - 'a');
             move->end_coordinate.rank = (notation[4] - '1');
-            move->end_coordinate.ambiguity_identifier = (notation[1] - 'a');
+            move->ambiguity_identifier = (notation[1] - 'a');
+            move->ambiguity_check=true;
             break;
         case 6:
             // Has an ambiguity identifier
             move->move_type = PAWN_CAPTURE_AND_PROMOTE;
             move->end_coordinate.file = (notation[2] - 'a');
             move->end_coordinate.rank = (notation[3] - '1');
-            move->end_coordinate.ambiguity_identifier = (notation[1] - 'a');
+            move->ambiguity_identifier = (notation[1] - 'a');
+            move->ambiguity_check=true;
             break;
         }
     }
     //Makes sure that the file, rank, and ambiguity identifier are within expected values (0-7 inclusive), and if not returns a parse error of the offending character
-    if (move->end_coordinate.ambiguity_identifier < 0 || move->end_coordinate.ambiguity_identifier > 7)
-        panicf("Parse error at character %c", move->end_coordinate.ambiguity_identifier + 'a');
+    if (move->ambiguity_identifier < 0 || move->ambiguity_identifier > 7)
+        panicf("Parse error at character %c", move->ambiguity_identifier + 'a');
     if (move->end_coordinate.file < 0 || move->end_coordinate.file > 7)
         panicf("Parse error at character %c", move->end_coordinate.file + 'a');
     if (move->end_coordinate.rank < 0 || move->end_coordinate.rank > 7)
