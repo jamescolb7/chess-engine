@@ -17,6 +17,7 @@ int main()
         board_apply_move(&board, &move);
     }
 
+    board_print(&board);
     board_summarize(&board);
     return 0;
 }
