@@ -46,6 +46,32 @@ const int letter_number(char letter)
     return letter - 'a';
 }
 
+// Convert piece characters to enumerated types
+const enum chess_piece char_piece(char piece)
+{
+    switch (piece)
+    {
+    case 'P':
+        return PIECE_PAWN;
+        break;
+    case 'N':
+        return PIECE_KNIGHT;
+        break;
+    case 'B':
+        return PIECE_BISHOP;
+        break;
+    case 'R':
+        return PIECE_ROOK;
+        break;
+    case 'Q':
+        return PIECE_QUEEN;
+        break;
+    case 'K':
+        return PIECE_KING;
+        break;
+    }
+}
+
 void board_initialize(struct chess_board *board)
 {
     board->next_move_player = PLAYER_WHITE;
@@ -64,46 +90,76 @@ void board_initialize(struct chess_board *board)
             enum chess_player piece_color = (rank > 1 && rank < 6) ? PLAYER_NONE : rank > 4 ? PLAYER_BLACK
                                                                                             : PLAYER_WHITE;
 
-            if (rank == 0 || rank == 7)
+            // if (rank == 0 || rank == 7)
+            // {
+            //     // In the first or last ranks of the board, add rooks, knights, bishops, queen, king
+            //     if (file == 0 || file == 7)
+            //     {
+            //         piece_type = PIECE_ROOK;
+            //     }
+            //     else if (file == 1 || file == 6)
+            //     {
+            //         piece_type = PIECE_KNIGHT;
+            //     }
+            //     else if (file == 2 || file == 5)
+            //     {
+            //         piece_type = PIECE_BISHOP;
+            //     }
+            //     else if (file == 3)
+            //     {
+            //         piece_type = PIECE_QUEEN;
+            //     }
+            //     else if (file == 4)
+            //     {
+            //         piece_type = PIECE_KING;
+            //     }
+            // }
+            // else if (rank == 1 || rank == 6)
+            // {
+            //     // In the second to first/last ranks of the board, add in the pawns
+            //     piece_type = PIECE_PAWN;
+            // }
+
+            // if (rank == 3 && file == 3)
+            // {
+            //     piece_color = PLAYER_WHITE;
+            //     piece_type = PIECE_BISHOP;
+            // }
+
+            if (rank == 6 && file == 1)
             {
-                // In the first or last ranks of the board, add rooks, knights, bishops, queen, king
-                if (file == 0 || file == 7)
-                {
-                    piece_type = PIECE_ROOK;
-                }
-                else if (file == 1 || file == 6)
-                {
-                    piece_type = PIECE_KNIGHT;
-                }
-                else if (file == 2 || file == 5)
-                {
-                    piece_type = PIECE_BISHOP;
-                }
-                else if (file == 3)
-                {
-                    piece_type = PIECE_QUEEN;
-                }
-                else if (file == 4)
-                {
-                    piece_type = PIECE_KING;
-                }
+                piece_color = PLAYER_BLACK;
+                piece_type = PIECE_ROOK;
             }
-            else if (rank == 1 || rank == 6)
+
+            if (rank == 1 && file == 1)
             {
-                // In the second to first/last ranks of the board, add in the pawns
+                piece_color = PLAYER_WHITE;
+                piece_type = PIECE_KNIGHT;
+            }
+
+            if (rank == 1 && file == 3)
+            {
+                piece_color = PLAYER_WHITE;
                 piece_type = PIECE_PAWN;
             }
 
-            if (rank == 3 && file == 3)
+            if (rank == 0 && file == 4)
             {
                 piece_color = PLAYER_WHITE;
                 piece_type = PIECE_BISHOP;
             }
 
-            if (rank == 5 && file == 5)
+            if (rank == 6 && file == 4)
             {
                 piece_color = PLAYER_BLACK;
-                piece_type = PIECE_KING;
+                piece_type = PIECE_PAWN;
+            }
+
+            if (rank == 7 && file == 4)
+            {
+                piece_color = PLAYER_BLACK;
+                piece_type = PIECE_QUEEN;
             }
 
             // Update the board with the coordinate and piece
@@ -167,7 +223,6 @@ void threat_hv(struct chess_board *board, int rank, int file, enum chess_player 
     // Above the piece
     for (int i = 0; i < 7 - rank; i++)
     {
-        printf("%i", has_piece(board, rank + i + 1, file, color));
         update_threat(board, rank + i + 1, file, color);
         if (has_piece(board, rank + i + 1, file, color))
             break;
@@ -357,10 +412,10 @@ int find_piece(struct chess_move *move, struct chess_board *board)
     // Check all pieces diagonally from the end square
     case PIECE_BISHOP:
         // RIGHT_UP CHECK (Increase Rank and File)
-        for (int i = 1; i < (8 - move->end_coordinate.file) && i<(8-move->end_coordinate.rank); i++)
+        for (int i = 1; i < (8 - move->end_coordinate.file) && i < (8 - move->end_coordinate.rank); i++)
         {
             // Checks every tile in the up right direction. If it has a bishop of the same colour on that tile, then it passes true.
-            if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file + i].piece_type == PIECE_BISHOP && board->data[move->end_coordinate.rank + i][move->end_coordinate.file + i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file + i].piece_type == PIECE_BISHOP && board->data[move->end_coordinate.rank + i][move->end_coordinate.file + i].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -386,10 +441,10 @@ int find_piece(struct chess_move *move, struct chess_board *board)
             }
         }
         // RIGHT_DOWN CHECK (Decrese Rank, Increase File)
-        for (int i = 1; i < (8 - move->end_coordinate.file) && i<move->end_coordinate.rank+1; i++)
+        for (int i = 1; i < (8 - move->end_coordinate.file) && i < move->end_coordinate.rank + 1; i++)
         {
             // Checks every tile in the up right direction. If it has a bishop of the same colour on that tile, then it passes true.
-            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file + i].piece_type == PIECE_BISHOP && board->data[move->end_coordinate.rank - i][move->end_coordinate.file + i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file + i].piece_type == PIECE_BISHOP && board->data[move->end_coordinate.rank - i][move->end_coordinate.file + i].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -415,10 +470,10 @@ int find_piece(struct chess_move *move, struct chess_board *board)
             }
         }
         // LEFT_UP CHECK (Increase Rank, Decrease File)
-        for (int i = 1; i < (move->end_coordinate.file + 1) && i<(8-move->end_coordinate.rank); i++)
+        for (int i = 1; i < (move->end_coordinate.file + 1) && i < (8 - move->end_coordinate.rank); i++)
         {
             // Checks every tile in the up right direction. If it has a bishop of the same colour on that tile, then it passes true.
-            if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file - i].piece_type == PIECE_BISHOP && board->data[move->end_coordinate.rank + i][move->end_coordinate.file - i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file - i].piece_type == PIECE_BISHOP && board->data[move->end_coordinate.rank + i][move->end_coordinate.file - i].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -444,10 +499,10 @@ int find_piece(struct chess_move *move, struct chess_board *board)
             }
         }
         // LEFT_DOWN CHECK (Decrease Rank, Decrease File)
-        for (int i = 1; i < move->end_coordinate.file+1 && i<move->end_coordinate.rank+1; i++)
+        for (int i = 1; i < move->end_coordinate.file + 1 && i < move->end_coordinate.rank + 1; i++)
         {
             // Checks every tile in the up right direction. If it has a bishop of the same colour on that tile, then it passes true.
-            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file - i].piece_type == PIECE_BISHOP && board->data[move->end_coordinate.rank - i][move->end_coordinate.file - i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file - i].piece_type == PIECE_BISHOP && board->data[move->end_coordinate.rank - i][move->end_coordinate.file - i].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -479,7 +534,7 @@ int find_piece(struct chess_move *move, struct chess_board *board)
         // Check Up (Increase rank)
         for (int i = 1; i < 8 - move->end_coordinate.rank; i++)
         {
-            if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file].piece_type == PIECE_ROOK && board->data[move->end_coordinate.rank + i][move->end_coordinate.file].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file].piece_type == PIECE_ROOK && board->data[move->end_coordinate.rank + i][move->end_coordinate.file].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -507,7 +562,7 @@ int find_piece(struct chess_move *move, struct chess_board *board)
         // Check Right (Increase file)
         for (int i = 1; i < 8 - move->end_coordinate.file; i++)
         {
-            if (board->data[move->end_coordinate.rank][move->end_coordinate.file + i].piece_type == PIECE_ROOK && board->data[move->end_coordinate.rank][move->end_coordinate.file + i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank][move->end_coordinate.file + i].piece_type == PIECE_ROOK && board->data[move->end_coordinate.rank][move->end_coordinate.file + i].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -527,7 +582,7 @@ int find_piece(struct chess_move *move, struct chess_board *board)
                     }
                 }
             }
-            else if (board->data[move->end_coordinate.rank][move->end_coordinate.file + i].piece_type != EMPTY_SPOT)
+            else if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file].piece_type != EMPTY_SPOT)
             {
                 i = 8;
             }
@@ -535,7 +590,7 @@ int find_piece(struct chess_move *move, struct chess_board *board)
         // Check Down (Decrease Rank)
         for (int i = 1; i <= move->end_coordinate.rank; i++)
         {
-            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file].piece_type == PIECE_ROOK && board->data[move->end_coordinate.rank - i][move->end_coordinate.file].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file].piece_type == PIECE_ROOK && board->data[move->end_coordinate.rank][move->end_coordinate.file + i].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -563,7 +618,7 @@ int find_piece(struct chess_move *move, struct chess_board *board)
         // Check Left (Decrease File)
         for (int i = 1; i <= move->end_coordinate.rank; i++)
         {
-            if (board->data[move->end_coordinate.rank][move->end_coordinate.file - i].piece_type == PIECE_ROOK && board->data[move->end_coordinate.rank][move->end_coordinate.file - i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank][move->end_coordinate.file - i].piece_type == PIECE_ROOK && board->data[move->end_coordinate.rank][move->end_coordinate.file - i].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -575,7 +630,7 @@ int find_piece(struct chess_move *move, struct chess_board *board)
                 // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
                 if (move->ambiguity_check == true)
                 {
-                    if (move->end_coordinate.file + i == move->ambiguity_identifier)
+                    if (move->end_coordinate.file - i == move->ambiguity_identifier)
                     {
                         total_pieces++;
                         move->start_coordinate.rank = move->end_coordinate.rank;
@@ -592,12 +647,12 @@ int find_piece(struct chess_move *move, struct chess_board *board)
 
     // Check the 8 squares around the end square
     case PIECE_KNIGHT:
-        //Checking all 8 squares individually is a hacky solution, but I am fucking tired as shit and I don't care anymore
-        //This checks each square individually, unless that square index is out of range.
-        //Top-Top Right Square Check (Rank+2, File +1)
-        if (move->end_coordinate.rank+2<8 && move->end_coordinate.file+1<8)
+        // Checking all 8 squares individually is a hacky solution, but I am fucking tired as shit and I don't care anymore
+        // This checks each square individually, unless that square index is out of range.
+        // Top-Top Right Square Check (Rank+2, File +1)
+        if (move->end_coordinate.rank + 2 < 8 && move->end_coordinate.file + 1 < 8)
         {
-            if (board->data[move->end_coordinate.rank + 2][move->end_coordinate.file + 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank + 2][move->end_coordinate.file + 1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank + 2][move->end_coordinate.file + 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank + 2][move->end_coordinate.file + 1].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -618,10 +673,10 @@ int find_piece(struct chess_move *move, struct chess_board *board)
                 }
             }
         }
-        //Lower-Top Right Square Check (Rank+1, File +2)
-        if (move->end_coordinate.rank+1<8 && move->end_coordinate.file+2<8)
+        // Lower-Top Right Square Check (Rank+1, File +2)
+        if (move->end_coordinate.rank + 1 < 8 && move->end_coordinate.file + 2 < 8)
         {
-            if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file + 2].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file + 2].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file + 2].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file + 2].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -642,10 +697,10 @@ int find_piece(struct chess_move *move, struct chess_board *board)
                 }
             }
         }
-        //Top-Lower Right Square Check (Rank-1, File +2)
-        if (move->end_coordinate.rank-1>=0 && move->end_coordinate.file+2<8)
+        // Top-Lower Right Square Check (Rank-1, File +2)
+        if (move->end_coordinate.rank - 1 >= 0 && move->end_coordinate.file + 2 < 8)
         {
-            if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file + 2].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file + 2].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file + 2].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file + 2].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -666,10 +721,10 @@ int find_piece(struct chess_move *move, struct chess_board *board)
                 }
             }
         }
-        //Lower-Lower Right Square Check (Rank -2, File +1)
-        if (move->end_coordinate.rank-2>=0 && move->end_coordinate.file+1<8)
+        // Lower-Lower Right Square Check (Rank -2, File +1)
+        if (move->end_coordinate.rank - 2 >= 0 && move->end_coordinate.file + 1 < 8)
         {
-            if (board->data[move->end_coordinate.rank - 2][move->end_coordinate.file + 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank - 2][move->end_coordinate.file + 1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank - 2][move->end_coordinate.file + 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank - 2][move->end_coordinate.file + 1].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -690,10 +745,10 @@ int find_piece(struct chess_move *move, struct chess_board *board)
                 }
             }
         }
-        //Top-Top Left Square Check (Rank+2, File -1)
-        if (move->end_coordinate.rank+2<8 && move->end_coordinate.file-1>=0)
+        // Top-Top Left Square Check (Rank+2, File -1)
+        if (move->end_coordinate.rank + 2 < 8 && move->end_coordinate.file - 1 >= 0)
         {
-            if (board->data[move->end_coordinate.rank + 2][move->end_coordinate.file - 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank + 2][move->end_coordinate.file - 1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank + 2][move->end_coordinate.file - 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank + 2][move->end_coordinate.file - 1].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -714,10 +769,10 @@ int find_piece(struct chess_move *move, struct chess_board *board)
                 }
             }
         }
-        //Lower-Top Left Square Check (Rank+1, File-2)
-        if (move->end_coordinate.rank+1<8 && move->end_coordinate.file+2>=0)
+        // Lower-Top Left Square Check (Rank+1, File-2)
+        if (move->end_coordinate.rank + 1 < 8 && move->end_coordinate.file + 2 >= 0)
         {
-            if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file - 2].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file - 2].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file - 2].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file - 2].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -738,10 +793,10 @@ int find_piece(struct chess_move *move, struct chess_board *board)
                 }
             }
         }
-        //Top-Lower Left Square Check (Rank -1, File -2)
-        if (move->end_coordinate.rank-1>=0 && move->end_coordinate.file-2>=0)
+        // Top-Lower Left Square Check (Rank -1, File -2)
+        if (move->end_coordinate.rank - 1 >= 0 && move->end_coordinate.file - 2 >= 0)
         {
-            if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file - 2].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file - 2].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file - 2].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file - 2].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -762,10 +817,10 @@ int find_piece(struct chess_move *move, struct chess_board *board)
                 }
             }
         }
-        //Lower-Lower Left Square Check (Rank -2, File -1 )
-        if (move->end_coordinate.rank-2>=0 && move->end_coordinate.file-1>=0)
+        // Lower-Lower Left Square Check (Rank -2, File -1 )
+        if (move->end_coordinate.rank - 2 >= 0 && move->end_coordinate.file - 1 >= 0)
         {
-            if (board->data[move->end_coordinate.rank - 2][move->end_coordinate.file - 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank - 2][move->end_coordinate.file - 1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank - 2][move->end_coordinate.file - 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank - 2][move->end_coordinate.file - 1].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -791,10 +846,11 @@ int find_piece(struct chess_move *move, struct chess_board *board)
     // Repeat the same logic from bishops and rooks, together!
     case PIECE_QUEEN:
         // RIGHT_UP CHECK (Increase Rank and File)
-        for (int i = 1; i < (8 - move->end_coordinate.file)&& i<(8-move->end_coordinate.rank); i++)
+        printf("Entered queen function");
+        for (int i = 1; i < (8 - move->end_coordinate.file) && i < (8 - move->end_coordinate.rank); i++)
         {
             // Checks every tile in the up right direction. If it has a bishop of the same colour on that tile, then it passes true.
-            if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file + i].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank + i][move->end_coordinate.file + i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file + i].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank + i][move->end_coordinate.file + i].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -820,10 +876,10 @@ int find_piece(struct chess_move *move, struct chess_board *board)
             }
         }
         // RIGHT_DOWN CHECK (Decrese Rank, Increase File)
-        for (int i = 1; i < (8 - move->end_coordinate.file) && i<move->end_coordinate.rank+1; i++)
+        for (int i = 1; i < (8 - move->end_coordinate.file) && i < move->end_coordinate.rank + 1; i++)
         {
             // Checks every tile in the up right direction. If it has a bishop of the same colour on that tile, then it passes true.
-            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file + i].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank - i][move->end_coordinate.file + i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file + i].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank - i][move->end_coordinate.file + i].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -849,10 +905,10 @@ int find_piece(struct chess_move *move, struct chess_board *board)
             }
         }
         // LEFT_UP CHECK (Increase Rank, Decrease File)
-        for (int i = 1; i < move->end_coordinate.file + 1 && i<(8-move->end_coordinate.rank); i++)
+        for (int i = 1; i < move->end_coordinate.file + 1 && i < (8 - move->end_coordinate.rank); i++)
         {
             // Checks every tile in the up right direction. If it has a bishop of the same colour on that tile, then it passes true.
-            if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file - i].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank + i][move->end_coordinate.file - i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file - i].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank + i][move->end_coordinate.file - i].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -878,10 +934,10 @@ int find_piece(struct chess_move *move, struct chess_board *board)
             }
         }
         // LEFT_DOWN CHECK (Decrease Rank, Decrease File)
-        for (int i = 1; i < move->end_coordinate.file + 1 && i<move->end_coordinate.rank+1; i++)
+        for (int i = 1; i < move->end_coordinate.file + 1 && i < move->end_coordinate.rank + 1; i++)
         {
             // Checks every tile in the up right direction. If it has a bishop of the same colour on that tile, then it passes true.
-            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file - i].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank - i][move->end_coordinate.file - i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file - i].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank - i][move->end_coordinate.file - i].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -909,7 +965,7 @@ int find_piece(struct chess_move *move, struct chess_board *board)
         // Check Up (Increase rank)
         for (int i = 1; i < 8 - move->end_coordinate.rank; i++)
         {
-            if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank + i][move->end_coordinate.file].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank + i][move->end_coordinate.file].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -963,9 +1019,9 @@ int find_piece(struct chess_move *move, struct chess_board *board)
             }
         }
         // Check Down (Decrease Rank)
-        for (int i = 1; i < move->end_coordinate.rank+1; i++)
+        for (int i = 1; i < move->end_coordinate.rank + 1; i++)
         {
-            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank - i][move->end_coordinate.file].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank - i][move->end_coordinate.file].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -991,9 +1047,9 @@ int find_piece(struct chess_move *move, struct chess_board *board)
             }
         }
         // Check Left (Decrease File)
-        for (int i = 1; i < move->end_coordinate.rank+1; i++)
+        for (int i = 1; i < move->end_coordinate.rank + 1; i++)
         {
-            if (board->data[move->end_coordinate.rank][move->end_coordinate.file - i].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank][move->end_coordinate.file - i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank][move->end_coordinate.file - i].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank][move->end_coordinate.file - i].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -1005,7 +1061,7 @@ int find_piece(struct chess_move *move, struct chess_board *board)
                 // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
                 if (move->ambiguity_check == true)
                 {
-                    if (move->end_coordinate.file + i == move->ambiguity_identifier)
+                    if (move->end_coordinate.file - i == move->ambiguity_identifier)
                     {
                         total_pieces++;
                         move->start_coordinate.rank = move->end_coordinate.rank;
@@ -1022,10 +1078,10 @@ int find_piece(struct chess_move *move, struct chess_board *board)
 
     // Check all 8 spaces around the square, again doing a hacky solution bc I don't care anymore
     case PIECE_KING:
-        //Top Right (+1, +1)
-        if (move->end_coordinate.rank+1<8 && move->end_coordinate.file+1<8)
+        // Top Right (+1, +1)
+        if (move->end_coordinate.rank + 1 < 8 && move->end_coordinate.file + 1 < 8)
         {
-            if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file + 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file + 1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file + 1].piece_type == PIECE_KING && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file + 1].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -1046,10 +1102,10 @@ int find_piece(struct chess_move *move, struct chess_board *board)
                 }
             }
         }
-        //Top Mid (+1, )
-        if (move->end_coordinate.rank+1<8)
+        // Top Mid (+1, )
+        if (move->end_coordinate.rank + 1 < 8)
         {
-            if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_type == PIECE_KING && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -1070,10 +1126,10 @@ int find_piece(struct chess_move *move, struct chess_board *board)
                 }
             }
         }
-        //Top Left (+1, -1)
-        if (move->end_coordinate.rank+1<8 && move->end_coordinate.file-1>=0)
+        // Top Left (+1, -1)
+        if (move->end_coordinate.rank + 1 < 8 && move->end_coordinate.file - 1 >= 0)
         {
-            if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file - 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file - 1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file - 1].piece_type == PIECE_KING && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file - 1].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -1094,17 +1150,17 @@ int find_piece(struct chess_move *move, struct chess_board *board)
                 }
             }
         }
-        //Middle Right ( ,+1)
-        if (move->end_coordinate.file+1<8)
+        // Middle Right ( ,+1)
+        if (move->end_coordinate.file + 1 < 8)
         {
-            if (board->data[move->end_coordinate.rank][move->end_coordinate.file+1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank][move->end_coordinate.file+1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank][move->end_coordinate.file + 1].piece_type == PIECE_KING && board->data[move->end_coordinate.rank][move->end_coordinate.file + 1].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
                 {
                     total_pieces++;
                     move->start_coordinate.rank = move->end_coordinate.rank;
-                    move->start_coordinate.file = move->end_coordinate.file+1;
+                    move->start_coordinate.file = move->end_coordinate.file + 1;
                 }
                 // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
                 if (move->ambiguity_check == true)
@@ -1113,22 +1169,22 @@ int find_piece(struct chess_move *move, struct chess_board *board)
                     {
                         total_pieces++;
                         move->start_coordinate.rank = move->end_coordinate.rank;
-                        move->start_coordinate.file = move->end_coordinate.file+1;
+                        move->start_coordinate.file = move->end_coordinate.file + 1;
                     }
                 }
             }
         }
-        //Middle Left ( ,-1)
-        if (move->end_coordinate.file-1>=0)
+        // Middle Left ( ,-1)
+        if (move->end_coordinate.file - 1 >= 0)
         {
-            if (board->data[move->end_coordinate.rank][move->end_coordinate.file-1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank][move->end_coordinate.file-1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank][move->end_coordinate.file - 1].piece_type == PIECE_KING && board->data[move->end_coordinate.rank][move->end_coordinate.file - 1].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
                 {
                     total_pieces++;
                     move->start_coordinate.rank = move->end_coordinate.rank;
-                    move->start_coordinate.file = move->end_coordinate.file-1;
+                    move->start_coordinate.file = move->end_coordinate.file - 1;
                 }
                 // If the ambiguity check is true, the expected behaviour is the piece will be in the file as the ambiguity identifier. Again, if multiple pieces are in the same file it will raise an exception
                 if (move->ambiguity_check == true)
@@ -1137,15 +1193,15 @@ int find_piece(struct chess_move *move, struct chess_board *board)
                     {
                         total_pieces++;
                         move->start_coordinate.rank = move->end_coordinate.rank;
-                        move->start_coordinate.file = move->end_coordinate.file-1;
+                        move->start_coordinate.file = move->end_coordinate.file - 1;
                     }
                 }
             }
         }
-        //Bottom Right (-1, +1)
-        if (move->end_coordinate.rank-1>=0 && move->end_coordinate.file+1<8)
+        // Bottom Right (-1, +1)
+        if (move->end_coordinate.rank - 1 >= 0 && move->end_coordinate.file + 1 < 8)
         {
-            if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file + 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file + 1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file + 1].piece_type == PIECE_KING && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file + 1].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -1166,10 +1222,10 @@ int find_piece(struct chess_move *move, struct chess_board *board)
                 }
             }
         }
-        //Bottom Mid (-1, )
-        if (move->end_coordinate.rank-1>=0)
+        // Bottom Mid (-1, )
+        if (move->end_coordinate.rank - 1 >= 0)
         {
-            if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_type == PIECE_KING && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -1190,10 +1246,10 @@ int find_piece(struct chess_move *move, struct chess_board *board)
                 }
             }
         }
-        //Bottom Left (-1, -1)
-        if (move->end_coordinate.rank-1>=0 && move->end_coordinate.file-1>=0)
+        // Bottom Left (-1, -1)
+        if (move->end_coordinate.rank - 1 >= 0 && move->end_coordinate.file - 1 >= 0)
         {
-            if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file - 1].piece_type == PIECE_KNIGHT && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file - 1].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file - 1].piece_type == PIECE_KING && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file - 1].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -1221,7 +1277,7 @@ int find_piece(struct chess_move *move, struct chess_board *board)
 
 void board_complete_move(struct chess_board *board, struct chess_move *move)
 {
-    // update_threat_range(board);
+    update_threat_range(board);
     //  Moves will be completed based on what type of move was input, this makes checks a lot easier
     switch (move->move_type)
     {
@@ -1233,14 +1289,14 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
         {
         case PLAYER_WHITE:
             if ((move->end_coordinate.rank - 1) < 0)
-                panicf("Move completion error: White Pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank);
+                panicf("move completion error: white pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
             else if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_color == PLAYER_WHITE)
             {
                 move->start_coordinate.rank = move->end_coordinate.rank - 1;
                 move->start_coordinate.file = move->end_coordinate.file;
                 board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved = false;
             }
-            else if (move->end_coordinate.rank == 4 && board->data[move->end_coordinate.rank - 2][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank - 2][move->end_coordinate.file].piece_color == PLAYER_WHITE)
+            else if (move->end_coordinate.rank == 3 && board->data[move->end_coordinate.rank - 2][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank - 2][move->end_coordinate.file].piece_color == PLAYER_WHITE)
             {
                 move->start_coordinate.rank = move->end_coordinate.rank - 2;
                 move->start_coordinate.file = move->end_coordinate.file;
@@ -1248,43 +1304,122 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
                 // Ensure that whenever a pawn moves singly, it turns Just double moved to false
             }
             else
-                panicf("move completion error: White Pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank);
+                panicf("move completion error: white pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
             break;
 
         case PLAYER_BLACK:
             if ((move->end_coordinate.rank + 1) < 0)
-                panicf("Move completion error: Black Pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank);
+                panicf("Move completion error: black pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
             else if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_color == PLAYER_BLACK)
             {
                 move->start_coordinate.rank = move->end_coordinate.rank - 1;
                 move->start_coordinate.file = move->end_coordinate.file;
                 board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved = false;
             }
-            else if (move->end_coordinate.rank == 4 && board->data[move->end_coordinate.rank + 2][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank + 2][move->end_coordinate.file].piece_color == PLAYER_BLACK)
+            else if (move->end_coordinate.rank == 3 && board->data[move->end_coordinate.rank + 2][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank + 2][move->end_coordinate.file].piece_color == PLAYER_BLACK)
             {
                 move->start_coordinate.rank = move->end_coordinate.rank - 2;
                 move->start_coordinate.file = move->end_coordinate.file;
                 board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved = true;
             }
             else
-                panicf("move completion error: Black Pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank);
+                panicf("move completion error: black pawn to %c%d\n", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
             break;
         }
         break;
     case PIECE_MOVE_UNAMBIG:
+        int num_pieces = find_piece(move, board);
+        if (num_pieces == 0 || num_pieces > 1)
+        {
+            panicf("%s %s to %c%d", player_string(board->next_move_player), piece_string(move->piece_type), move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
+        }
 
         break;
     case PAWN_MOVE_AND_PROMOTE:
+        switch (board->next_move_player)
+        {
+        case PLAYER_WHITE:
+            if ((move->end_coordinate.rank - 1) < 0)
+                panicf("move completion error: white pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
+            else if (board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_color == PLAYER_WHITE && move->end_coordinate.rank == 7)
+            {
+                move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                move->start_coordinate.file = move->end_coordinate.file;
+                board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved = false;
+            }
+            else
+                panicf("move completion error: white pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
+            break;
 
+        case PLAYER_BLACK:
+            if ((move->end_coordinate.rank + 1) < 0)
+                panicf("move completion error: black pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
+            else if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_color == PLAYER_BLACK && move->end_coordinate.rank == 7)
+            {
+                move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                move->start_coordinate.file = move->end_coordinate.file;
+                board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved = false;
+            }
+            else
+                panicf("move completion error: black pawn to %c%d\n", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
+            break;
+        }
         break;
     case PAWN_CAPTURE:
-
+        struct board_coordinate coordinate = move->end_coordinate;
+        if (coordinate.file - 1 >= 0 && coordinate.file + 1 <= 7)
+        {
+            switch (board->next_move_player)
+            {
+            case PLAYER_WHITE:
+                // Checks from the bottom
+                if ((coordinate.rank - 1) < 1 && coordinate.rank <= 7)
+                {
+                    // coordinate.file - move->ambiguity_identifier
+                    if (coordinate.file - 1 == move->ambiguity_identifier && coordinate.file - 1 >= 0 && coordinate.file - 1 <= 7 && board->data[coordinate.rank - 1][coordinate.file - 1].piece_type == PIECE_PAWN && board->data[coordinate.rank - 1][coordinate.file - 1].piece_color == PLAYER_WHITE)
+                    {
+                        move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                        move->start_coordinate.file = move->end_coordinate.file - 1;
+                    }
+                    else if (coordinate.file + 1 == move->ambiguity_identifier && coordinate.file + 1 >= 0 && coordinate.file + 1 <= 7 && board->data[coordinate.rank - 1][coordinate.file + 1].piece_type == PIECE_PAWN && board->data[coordinate.rank - 1][coordinate.file + 1].piece_color == PLAYER_WHITE)
+                    {
+                        move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                        move->start_coordinate.file = move->end_coordinate.file + 1;
+                    }
+                    else if (coordinate.file - 1 >= 0 && coordinate.file - 1 <= 7 && board->data[coordinate.rank - 1][coordinate.file - 1].piece_type == PIECE_PAWN && board->data[coordinate.rank - 1][coordinate.file - 1].piece_color == PLAYER_WHITE)
+                    {
+                        move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                        move->start_coordinate.file = move->end_coordinate.file - 1;
+                    }
+                    else if (coordinate.file + 1 >= 0 && coordinate.file + 1 <= 7 && board->data[coordinate.rank - 1][coordinate.file + 1].piece_type == PIECE_PAWN && board->data[coordinate.rank - 1][coordinate.file + 1].piece_color == PLAYER_WHITE)
+                    {
+                        move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                        move->start_coordinate.file = move->end_coordinate.file + 1;
+                    }
+                }
+                break;
+            case PLAYER_BLACK:
+                // Checks from the top
+                if ((coordinate.rank + 1) > 7)
+                {
+                }
+                break;
+            }
+        }
         break;
     case PIECE_MOVE_AMBIG:
-
+        int num_pieces = find_piece(move, board);
+        if (num_pieces == 0 || num_pieces > 1)
+        {
+            panicf("%s %s to %c%d", player_string(board->next_move_player), piece_string(move->piece_type), move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
+        }
         break;
     case PIECE_CAPTURE:
-
+        int num_pieces = find_piece(move, board);
+        if (num_pieces == 0 || num_pieces > 1 || board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_type == EMPTY_SPOT)
+        {
+            panicf("%s %s to %c%d", player_string(board->next_move_player), piece_string(move->piece_type), move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
+        }
         break;
     case PAWN_CAPTURE_AND_PROMOTE:
 
@@ -1299,6 +1434,9 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
 
         //     break;
     }
+
+    printf("%d %d", move->start_coordinate.file, move->start_coordinate.rank);
+    printf("%d %d", move->end_coordinate.file, move->end_coordinate.rank);
 }
 
 void board_apply_move(struct chess_board *board, const struct chess_move *move)
@@ -1375,12 +1513,12 @@ void board_print(const struct chess_board *board)
                 }
 
                 printf(" %c ", value);
-                if (spot.black_threatened)
-                    printf("BT ");
-                if (spot.white_threatened)
-                    printf("WT ");
-                if (!spot.black_threatened && !spot.white_threatened)
-                    printf("   ");
+                // if (spot.black_threatened)
+                //     printf("BT ");
+                // if (spot.white_threatened)
+                //     printf("WT ");
+                // if (!spot.black_threatened && !spot.white_threatened)
+                //     printf("   ");
 
                 if (file == 7)
                     printf("\n");
