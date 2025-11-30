@@ -35,6 +35,7 @@ enum move_type
     PAWN_CAPTURE_AND_PROMOTE,
     SHORT_CASTLE,
     LONG_CASTLE,
+    PIECE_CAPTURE_UNAMBIG,
 };
 
 // Capabilities for checking en passant and castling.
@@ -52,6 +53,8 @@ const char number_letter(int number);
 
 const int letter_number(char letter);
 
+const enum chess_piece char_piece(char piece);
+
 // Struct type that stores the rank and file
 struct board_coordinate
 {
@@ -61,7 +64,6 @@ struct board_coordinate
     // File is a column, and is the CHARACTER VALUE in the coordinate
     int file;
     // Ambiguity Identifier indicates which file the move started from
-    int ambiguity_identifier;
 };
 
 struct board_spot
@@ -75,17 +77,31 @@ struct board_spot
     struct piece_capabilities capabilities;
 };
 
+
+
 struct chess_move
 {
     enum chess_piece piece_type;
     struct board_coordinate end_coordinate;
     struct board_coordinate start_coordinate;
+    //Castle Movement
+    bool castle_check;
+    struct board_coordinate rook_end_coordinate;
+    struct board_coordinate rook_start_coordinate;
     // Ambiguity Identifier indicates which file the move started from
     int ambiguity_identifier;
     bool ambiguity_check;
     enum move_type move_type;
     enum chess_piece promotion_identifier;
     bool promotion_check;
+    //En Passant special case variables
+    bool en_passant_check;
+    struct board_coordinate captured_pawn_coord;
+    //Previous Move for Illegal move Detection
+    struct board_coordinate previous_move_end;
+    struct board_coordinate previous_move_start;
+    enum chess_player previous_player;
+    enum chess_piece previous_piece;
 };
 
 struct chess_board
@@ -108,7 +124,7 @@ void board_complete_move(struct chess_board *board, struct chess_move *move);
 // Apply move to the board. The move must already be complete, i.e., the initial
 // square must be known. Panics if the move is not legal in the current board
 // position.
-void board_apply_move(struct chess_board *board, const struct chess_move *move);
+void board_apply_move(struct chess_board *board, struct chess_move *move);
 
 // Classify the state of the board, printing one of the following:
 // - game incomplete
