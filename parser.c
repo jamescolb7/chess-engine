@@ -3,10 +3,11 @@
 #include "panic.h"
 #include <stdlib.h>
 #include "string.h"
+#include "board.h"
 
 bool parse_move(struct chess_move *move)
 {
-    char *valid_inputs = "QRNBKabcdefghx=12345678";
+    char *valid_inputs = "QRNBKabcdefghx=12345678O-";
     // Get the first character of the move, ignoring any initial spaces.
     char c;
 
@@ -48,6 +49,9 @@ bool parse_move(struct chess_move *move)
     case 'K':
         move->piece_type = PIECE_KING;
         break;
+    case 'O':
+        move->piece_type = PIECE_KING;
+        break;
     default:
         if ('a' <= c && c <= 'h')
         {
@@ -64,7 +68,7 @@ bool parse_move(struct chess_move *move)
         for_flag = false;
         c = getc(stdin);
         // Checks that the character is a valid input against a list of all valid input characters
-        for (int i = 0; i < 23; i++)
+        for (int i = 0; i < 25; i++)
         {
             if (valid_inputs[i] == c)
                 for_flag = true;
@@ -103,6 +107,7 @@ bool parse_move(struct chess_move *move)
         move->ambiguity_check=false;
         move->promotion_identifier=EMPTY_SPOT;
         move->promotion_check=false;
+        move->en_passant_check=false;
     }
     else if (strcmp(notation, "O-O-O") == 0)
     {
@@ -117,6 +122,7 @@ bool parse_move(struct chess_move *move)
         move->ambiguity_check=false;
         move->promotion_identifier=EMPTY_SPOT;
         move->promotion_check=false;
+        move->en_passant_check=false;
     }
     else
     {
@@ -131,6 +137,7 @@ bool parse_move(struct chess_move *move)
             move->promotion_identifier=EMPTY_SPOT;
             move->promotion_check=false;
             move->castle_check=false;
+            move->en_passant_check=false;
             break;
         case 3:
             move->move_type = PIECE_MOVE_UNAMBIG;
@@ -141,6 +148,7 @@ bool parse_move(struct chess_move *move)
             move->promotion_identifier=EMPTY_SPOT;
             move->promotion_check=false;
             move->castle_check=false;
+            move->en_passant_check=false;
             break;
         case 4:
             if (notation[2] == '=')
@@ -153,8 +161,9 @@ bool parse_move(struct chess_move *move)
                 move->promotion_identifier=char_piece(notation[3]); //Needs James' function to convert letter into piece type enum
                 move->promotion_check=true;
                 move->castle_check=false;
+                move->en_passant_check=false;
             }
-            else if (notation[1] == 'x')
+            else if (notation[1] == 'x' && move->piece_type==PIECE_PAWN)
             {
                 // Has an Ambiguity Identifier
                 move->move_type = PAWN_CAPTURE;
@@ -165,6 +174,21 @@ bool parse_move(struct chess_move *move)
                 move->promotion_identifier=EMPTY_SPOT;
                 move->promotion_check=false;
                 move->castle_check=false;
+                move->en_passant_check=false;
+                move->captured_pawn_coord;
+            }
+            else if (notation[1] == 'x')
+            {
+                move->move_type = PIECE_CAPTURE_UNAMBIG;
+                move->end_coordinate.file = (notation[2] - 'a');
+                move->end_coordinate.rank = (notation[3] - '1');
+                move->ambiguity_identifier = 0;
+                move->ambiguity_check=false;
+                move->promotion_identifier=EMPTY_SPOT;
+                move->promotion_check=false;
+                move->castle_check=false;
+                move->en_passant_check=false;
+                move->captured_pawn_coord;
             }
             else
             {
@@ -177,6 +201,7 @@ bool parse_move(struct chess_move *move)
                 move->promotion_identifier=EMPTY_SPOT;
                 move->promotion_check=false;
                 move->castle_check=false;
+                move->en_passant_check=false;
             }
             break;
         case 5:
@@ -189,6 +214,7 @@ bool parse_move(struct chess_move *move)
             move->promotion_identifier=EMPTY_SPOT;
             move->promotion_check=false;
             move->castle_check=false;
+            move->en_passant_check=false;
             break;
         case 6:
             // Has an ambiguity identifier
@@ -200,9 +226,12 @@ bool parse_move(struct chess_move *move)
             move->promotion_identifier=char_piece(notation[5]); //Needs James' function to convert letter into piece type enum
             move->promotion_check=true;
             move->castle_check=false;
+            move->en_passant_check=false;
             break;
         }
     }
+    move->previous_move_end;
+    move->previous_move_start;
     //Makes sure that the file, rank, and ambiguity identifier are within expected values (0-7 inclusive), and if not returns a parse error of the offending character
     if (move->ambiguity_identifier < 0 || move->ambiguity_identifier > 7)
         panicf("Parse error at character %c", move->ambiguity_identifier + 'a');

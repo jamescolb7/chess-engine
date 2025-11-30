@@ -2,6 +2,75 @@
 #include <stdio.h>
 #include "panic.h"
 
+// Method to print out an example of the board's state for testing
+void board_print(const struct chess_board *board)
+{
+    for (int rank = 0; rank < 9; rank++)
+    {
+        for (int file = 0; file < 8; file++)
+        {
+            if (rank == 8)
+            {
+                // Print off letters on the bottom
+                if (file == 0)
+                {
+                    printf("-  ");
+                }
+                printf("%c  ", number_letter(file));
+            }
+            else
+            {
+                // Print the numbers on the side
+                if (file == 0)
+                {
+                    printf("%d ", 8 - rank);
+                }
+                struct board_spot spot = board->data[7 - rank][file];
+
+                char value;
+
+                switch (spot.piece_type)
+                {
+                case PIECE_PAWN:
+                    value = 'P';
+                    break;
+                case PIECE_ROOK:
+                    value = 'R';
+                    break;
+                case PIECE_KNIGHT:
+                    value = 'N';
+                    break;
+                case PIECE_BISHOP:
+                    value = 'B';
+                    break;
+                case PIECE_KING:
+                    value = 'K';
+                    break;
+                case PIECE_QUEEN:
+                    value = 'Q';
+                    break;
+                default:
+                    value = '-';
+                    break;
+                }
+
+                printf(" %c ", value);
+                // if (spot.black_threatened)
+                //     printf("BT ");
+                // if (spot.white_threatened)
+                //     printf("WT ");
+                // if (!spot.black_threatened && !spot.white_threatened)
+                //     printf("   ");
+
+                if (file == 7)
+                    printf("\n");
+            }
+        }
+    }
+
+    printf("\n \n");
+}
+
 const char *player_string(enum chess_player player)
 {
     switch (player)
@@ -90,35 +159,35 @@ void board_initialize(struct chess_board *board)
             enum chess_player piece_color = (rank > 1 && rank < 6) ? PLAYER_NONE : rank > 4 ? PLAYER_BLACK
                                                                                             : PLAYER_WHITE;
 
-            // if (rank == 0 || rank == 7)
-            // {
-            //     // In the first or last ranks of the board, add rooks, knights, bishops, queen, king
-            //     if (file == 0 || file == 7)
-            //     {
-            //         piece_type = PIECE_ROOK;
-            //     }
-            //     else if (file == 1 || file == 6)
-            //     {
-            //         piece_type = PIECE_KNIGHT;
-            //     }
-            //     else if (file == 2 || file == 5)
-            //     {
-            //         piece_type = PIECE_BISHOP;
-            //     }
-            //     else if (file == 3)
-            //     {
-            //         piece_type = PIECE_QUEEN;
-            //     }
-            //     else if (file == 4)
-            //     {
-            //         piece_type = PIECE_KING;
-            //     }
-            // }
-            // else if (rank == 1 || rank == 6)
-            // {
-            //     // In the second to first/last ranks of the board, add in the pawns
-            //     piece_type = PIECE_PAWN;
-            // }
+            if (rank == 0 || rank == 7)
+            {
+                // In the first or last ranks of the board, add rooks, knights, bishops, queen, king
+                if (file == 0 || file == 7)
+                {
+                    piece_type = PIECE_ROOK;
+                }
+                else if (file == 1 || file == 6)
+                {
+                    piece_type = PIECE_KNIGHT;
+                }
+                else if (file == 2 || file == 5)
+                {
+                    piece_type = PIECE_BISHOP;
+                }
+                else if (file == 3)
+                {
+                    piece_type = PIECE_QUEEN;
+                }
+                else if (file == 4)
+                {
+                    piece_type = PIECE_KING;
+                }
+            }
+            else if (rank == 1 || rank == 6)
+            {
+                // In the second to first/last ranks of the board, add in the pawns
+                piece_type = PIECE_PAWN;
+            }
 
             // if (rank == 3 && file == 3)
             // {
@@ -126,41 +195,41 @@ void board_initialize(struct chess_board *board)
             //     piece_type = PIECE_BISHOP;
             // }
 
-            if (rank == 6 && file == 1)
-            {
-                piece_color = PLAYER_BLACK;
-                piece_type = PIECE_ROOK;
-            }
+            // if (rank == 6 && file == 1)
+            // {
+            //     piece_color = PLAYER_BLACK;
+            //     piece_type = PIECE_ROOK;
+            // }
 
-            if (rank == 1 && file == 1)
-            {
-                piece_color = PLAYER_WHITE;
-                piece_type = PIECE_KNIGHT;
-            }
+            // if (rank == 1 && file == 1)
+            // {
+            //     piece_color = PLAYER_WHITE;
+            //     piece_type = PIECE_KNIGHT;
+            // }
 
-            if (rank == 1 && file == 3)
-            {
-                piece_color = PLAYER_WHITE;
-                piece_type = PIECE_PAWN;
-            }
+            // if (rank == 1 && file == 3)
+            // {
+            //     piece_color = PLAYER_WHITE;
+            //     piece_type = PIECE_PAWN;
+            // }
 
-            if (rank == 0 && file == 4)
-            {
-                piece_color = PLAYER_WHITE;
-                piece_type = PIECE_BISHOP;
-            }
+            // if (rank == 0 && file == 4)
+            // {
+            //     piece_color = PLAYER_WHITE;
+            //     piece_type = PIECE_BISHOP;
+            // }
 
-            if (rank == 6 && file == 4)
-            {
-                piece_color = PLAYER_BLACK;
-                piece_type = PIECE_PAWN;
-            }
+            // if (rank == 6 && file == 4)
+            // {
+            //     piece_color = PLAYER_BLACK;
+            //     piece_type = PIECE_PAWN;
+            // }
 
-            if (rank == 7 && file == 4)
-            {
-                piece_color = PLAYER_BLACK;
-                piece_type = PIECE_QUEEN;
-            }
+            // if (rank == 7 && file == 4)
+            // {
+            //     piece_color = PLAYER_BLACK;
+            //     piece_type = PIECE_QUEEN;
+            // }
 
             // Update the board with the coordinate and piece
             struct board_spot spot = {
@@ -298,6 +367,14 @@ void threat_diagonal(struct chess_board *board, int rank, int file, enum chess_p
 // Mark on the board which cells are under either threats by black/white pieces
 void update_threat_range(struct chess_board *board)
 {
+    for (int rank=0; rank<8; rank++)
+    {
+        for (int file=0; file<8; file++)
+        {
+            board->data[rank][file].black_threatened=false;
+            board->data[rank][file].white_threatened=false;
+        }
+    }
     for (int rank = 0; rank < 8; rank++)
     {
         for (int file = 0; file < 8; file++)
@@ -582,7 +659,7 @@ int find_piece(struct chess_move *move, struct chess_board *board)
                     }
                 }
             }
-            else if (board->data[move->end_coordinate.rank + i][move->end_coordinate.file].piece_type != EMPTY_SPOT)
+            else if (board->data[move->end_coordinate.rank][move->end_coordinate.file + i].piece_type != EMPTY_SPOT)
             {
                 i = 8;
             }
@@ -590,7 +667,7 @@ int find_piece(struct chess_move *move, struct chess_board *board)
         // Check Down (Decrease Rank)
         for (int i = 1; i <= move->end_coordinate.rank; i++)
         {
-            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file].piece_type == PIECE_ROOK && board->data[move->end_coordinate.rank][move->end_coordinate.file + i].piece_color == board->next_move_player)
+            if (board->data[move->end_coordinate.rank - i][move->end_coordinate.file].piece_type == PIECE_ROOK && board->data[move->end_coordinate.rank-i][move->end_coordinate.file].piece_color == board->next_move_player)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -616,7 +693,7 @@ int find_piece(struct chess_move *move, struct chess_board *board)
             }
         }
         // Check Left (Decrease File)
-        for (int i = 1; i <= move->end_coordinate.rank; i++)
+        for (int i = 1; i <= move->end_coordinate.file; i++)
         {
             if (board->data[move->end_coordinate.rank][move->end_coordinate.file - i].piece_type == PIECE_ROOK && board->data[move->end_coordinate.rank][move->end_coordinate.file - i].piece_color == board->next_move_player)
             {
@@ -846,7 +923,6 @@ int find_piece(struct chess_move *move, struct chess_board *board)
     // Repeat the same logic from bishops and rooks, together!
     case PIECE_QUEEN:
         // RIGHT_UP CHECK (Increase Rank and File)
-        printf("Entered queen function");
         for (int i = 1; i < (8 - move->end_coordinate.file) && i < (8 - move->end_coordinate.rank); i++)
         {
             // Checks every tile in the up right direction. If it has a bishop of the same colour on that tile, then it passes true.
@@ -993,7 +1069,7 @@ int find_piece(struct chess_move *move, struct chess_board *board)
         // Check Right (Increase file)
         for (int i = 1; i < 8 - move->end_coordinate.file; i++)
         {
-            if (board->data[move->end_coordinate.rank][move->end_coordinate.file + i].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank][move->end_coordinate.file + i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color)
+            if (board->data[move->end_coordinate.rank][move->end_coordinate.file + i].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank][move->end_coordinate.file + i].piece_color == board->data[move->end_coordinate.rank][move->end_coordinate.file+i].piece_color)
             {
                 // If the ambiguity check is false, the expected behaviour is only one piece being found (If total_pieces>1, it will cause an exception), which will be saved in the start coordinate
                 if (move->ambiguity_check == false)
@@ -1047,7 +1123,7 @@ int find_piece(struct chess_move *move, struct chess_board *board)
             }
         }
         // Check Left (Decrease File)
-        for (int i = 1; i < move->end_coordinate.rank + 1; i++)
+        for (int i = 1; i < move->end_coordinate.file + 1; i++)
         {
             if (board->data[move->end_coordinate.rank][move->end_coordinate.file - i].piece_type == PIECE_QUEEN && board->data[move->end_coordinate.rank][move->end_coordinate.file - i].piece_color == board->next_move_player)
             {
@@ -1277,7 +1353,33 @@ int find_piece(struct chess_move *move, struct chess_board *board)
 
 void board_complete_move(struct chess_board *board, struct chess_move *move)
 {
+    //Illegal previous move check
     update_threat_range(board);
+    for (int rank=0; rank<7; rank++)
+    {
+        for (int file=0; file<7; file++)
+        {
+            if (board->data[rank][file].piece_type==PIECE_KING && board->data[rank][file].piece_color==move->previous_player)
+            {
+                if (move->previous_player==PLAYER_WHITE)
+                {
+                    if (board->data[rank][file].black_threatened==true)
+                    {
+                        panicf("illegal move: %s %s from %c%d to %c%d",player_string(move->previous_player), piece_string(move->previous_piece), move->previous_move_start.file+"a", move->previous_move_start.rank+1, move->previous_move_end.file+"a", move->previous_move_end.rank+1);
+                    }
+                }
+                if (move->previous_player==PLAYER_BLACK)
+                {
+                    if (board->data[rank][file].white_threatened==true)
+                    {
+                        panicf("illegal move: %s %s from %c%d to %c%d",player_string(move->previous_player), piece_string(move->previous_piece), move->previous_move_start.file+"a", move->previous_move_start.rank+1, move->previous_move_end.file+"a", move->previous_move_end.rank+1);
+                    }
+                }
+            }
+        }
+    }
+
+    int num_pieces;
     //  Moves will be completed based on what type of move was input, this makes checks a lot easier
     switch (move->move_type)
     {
@@ -1328,13 +1430,15 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
         }
         break;
     case PIECE_MOVE_UNAMBIG:
-        int num_pieces = find_piece(move, board);
+    {
+        num_pieces = find_piece(move, board);
         if (num_pieces == 0 || num_pieces > 1)
         {
             panicf("%s %s to %c%d", player_string(board->next_move_player), piece_string(move->piece_type), move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
         }
 
         break;
+    }
     case PAWN_MOVE_AND_PROMOTE:
         switch (board->next_move_player)
         {
@@ -1373,15 +1477,18 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
             case PLAYER_WHITE:
                 if ((move->end_coordinate.rank - 1) < 0)
                     panicf("move completion error: white pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
-                else if (board->data[coordinate.rank][coordinate.file].piece_type == EMPTY_SPOT && board->data[coordinate.rank - 1][coordinate.file].capabilities.just_double_moved == true && board->data[coordinate.rank - 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_color != board->next_move_player)
+                else if (board->data[coordinate.rank][coordinate.file].piece_type == EMPTY_SPOT && board->data[(coordinate.rank - 1)][coordinate.file].capabilities.just_double_moved == true && board->data[(coordinate.rank - 1)][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_type == PIECE_PAWN && board->data[coordinate.rank - 1][coordinate.file].piece_color != board->next_move_player)
                 {
                     move->start_coordinate.rank = coordinate.rank - 1;
-                    move->start_coordinate.rank = coordinate.file + (move->ambiguity_identifier - coordinate.file);
+                    move->start_coordinate.file = coordinate.file + (move->ambiguity_identifier - coordinate.file);
+                    move->en_passant_check=true;
+                    move->captured_pawn_coord.rank = coordinate.rank-1;
+                    move->captured_pawn_coord.file = coordinate.file;
                 }
                 else if (board->data[coordinate.rank][coordinate.file].piece_type != EMPTY_SPOT && board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color != board->next_move_player && board->data[coordinate.rank - 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_type == PIECE_PAWN && board->data[coordinate.rank - 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_color == board->next_move_player)
                 {
                     move->start_coordinate.rank = coordinate.rank - 1;
-                    move->start_coordinate.rank = coordinate.file + (move->ambiguity_identifier - coordinate.file);
+                    move->start_coordinate.file = coordinate.file + (move->ambiguity_identifier - coordinate.file);
                 }
                 else
                     panicf("move completion error: white pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
@@ -1392,12 +1499,15 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
                 else if (board->data[coordinate.rank][coordinate.file].piece_type == EMPTY_SPOT && board->data[coordinate.rank + 1][coordinate.file].capabilities.just_double_moved == true && board->data[coordinate.rank - 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_color != board->next_move_player)
                 {
                     move->start_coordinate.rank = coordinate.rank + 1;
-                    move->start_coordinate.rank = coordinate.file + (move->ambiguity_identifier - coordinate.file);
+                    move->start_coordinate.file = coordinate.file + (move->ambiguity_identifier - coordinate.file);
+                    move->en_passant_check=true;
+                    move->captured_pawn_coord.rank = coordinate.rank+1;
+                    move->captured_pawn_coord.file = coordinate.file;
                 }
                 else if (board->data[coordinate.rank][coordinate.file].piece_type != EMPTY_SPOT && board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color != board->next_move_player && board->data[coordinate.rank + 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_type == PIECE_PAWN && board->data[coordinate.rank + 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_color == board->next_move_player)
                 {
                     move->start_coordinate.rank = coordinate.rank + 1;
-                    move->start_coordinate.rank = coordinate.file + (move->ambiguity_identifier - coordinate.file);
+                    move->start_coordinate.file = coordinate.file + (move->ambiguity_identifier - coordinate.file);
                 }
                 else
                     panicf("move completion error: black pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
@@ -1406,31 +1516,35 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
         }
         break;
     case PIECE_MOVE_AMBIG:
-        int num_pieces = find_piece(move, board);
+    {
+        num_pieces = find_piece(move, board);
         if (num_pieces == 0 || num_pieces > 1)
         {
             panicf("%s %s to %c%d", player_string(board->next_move_player), piece_string(move->piece_type), move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
         }
         break;
+    }
     case PIECE_CAPTURE:
-        int num_pieces = find_piece(move, board);
+    {
+        num_pieces = find_piece(move, board);
         if (num_pieces == 0 || num_pieces > 1 || board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_type == EMPTY_SPOT || board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color == board->next_move_player)
         {
             panicf("%s %s to %c%d", player_string(board->next_move_player), piece_string(move->piece_type), move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
         }
         break;
+    }
     case PAWN_CAPTURE_AND_PROMOTE:
-        struct board_coordinate coordinate = move->end_coordinate;
+        struct board_coordinate coordinate2 = move->end_coordinate;
         {
             switch (board->next_move_player)
             {
             case PLAYER_WHITE:
                 if ((move->end_coordinate.rank - 1) < 0)
                     panicf("move completion error: white pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
-                else if (board->data[coordinate.rank][coordinate.file].piece_type != EMPTY_SPOT && board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color != board->next_move_player && board->data[coordinate.rank - 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_type == PIECE_PAWN && board->data[coordinate.rank - 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_color == board->next_move_player && move->end_coordinate.rank == 7)
+                else if (board->data[coordinate2.rank][coordinate2.file].piece_type != EMPTY_SPOT && board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color != board->next_move_player && board->data[coordinate2.rank - 1][coordinate2.file + (move->ambiguity_identifier - coordinate2.file)].piece_type == PIECE_PAWN && board->data[coordinate2.rank - 1][coordinate2.file + (move->ambiguity_identifier - coordinate2.file)].piece_color == board->next_move_player && move->end_coordinate.rank == 7)
                 {
-                    move->start_coordinate.rank = coordinate.rank - 1;
-                    move->start_coordinate.rank = coordinate.file + (move->ambiguity_identifier - coordinate.file);
+                    move->start_coordinate.rank = coordinate2.rank - 1;
+                    move->start_coordinate.file = coordinate2.file + (move->ambiguity_identifier - coordinate2.file);
                 }
                 else
                     panicf("move completion error: white pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
@@ -1438,10 +1552,10 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
             case PLAYER_BLACK:
                 if ((move->end_coordinate.rank + 1) > 7)
                     panicf("move completion error: black pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
-                else if (board->data[coordinate.rank][coordinate.file].piece_type != EMPTY_SPOT && board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color != board->next_move_player && board->data[coordinate.rank + 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_type == PIECE_PAWN && board->data[coordinate.rank + 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_color == board->next_move_player && move->end_coordinate.rank == 0)
+                else if (board->data[coordinate2.rank][coordinate2.file].piece_type != EMPTY_SPOT && board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color != board->next_move_player && board->data[coordinate2.rank + 1][coordinate2.file + (move->ambiguity_identifier - coordinate2.file)].piece_type == PIECE_PAWN && board->data[coordinate2.rank + 1][coordinate2.file + (move->ambiguity_identifier - coordinate2.file)].piece_color == board->next_move_player && move->end_coordinate.rank == 0)
                 {
-                    move->start_coordinate.rank = coordinate.rank + 1;
-                    move->start_coordinate.rank = coordinate.file + (move->ambiguity_identifier - coordinate.file);
+                    move->start_coordinate.rank = coordinate2.rank + 1;
+                    move->start_coordinate.file = coordinate2.file + (move->ambiguity_identifier - coordinate2.file);
                 }
                 else
                     panicf("move completion error: black pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
@@ -1450,31 +1564,51 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
         }
         break;
 
+        case PIECE_CAPTURE_UNAMBIG:
+            num_pieces = find_piece(move, board);
+            if (num_pieces == 0 || num_pieces > 1 || board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_type == EMPTY_SPOT || board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color == board->next_move_player)
+            {
+                panicf("%s %s to %c%d", player_string(board->next_move_player), piece_string(move->piece_type), move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
+            }
+            break;
+
         // These cannot be completed until a threat model has been made to extend threat ranges.
          case SHORT_CASTLE:
             switch (board->next_move_player)
             {
                 case(PLAYER_WHITE):
                     if (board->data[0][4].piece_type==PIECE_KING && board->data[0][7].piece_type==PIECE_ROOK && board->data[0][4].capabilities.has_moved==false && board->data[0][7].capabilities.has_moved==false && board->data[0][4].black_threatened==false && board->data[0][5].black_threatened==false && board->data[0][6].black_threatened==false && board->data[0][5].piece_type==EMPTY_SPOT && board->data[0][6].piece_type==EMPTY_SPOT)
-                    move->end_coordinate.rank=0;
-                    move->end_coordinate.file=6;
-                    move->start_coordinate.rank=0;
-                    move->start_coordinate.file=4;
-                    move->rook_end_coordinate.rank=0;
-                    move->rook_end_coordinate.file=5;
-                    move->rook_start_coordinate.rank=0;
-                    move->rook_start_coordinate.file=7;
+                    {
+                        move->end_coordinate.rank=0;
+                        move->end_coordinate.file=6;
+                        move->start_coordinate.rank=0;
+                        move->start_coordinate.file=4;
+                        move->rook_end_coordinate.rank=0;
+                        move->rook_end_coordinate.file=5;
+                        move->rook_start_coordinate.rank=0;
+                        move->rook_start_coordinate.file=7;
+                    }
+                    else
+                    {
+                        panicf("illegal move: white king from e1 to g1");        
+                    }
                     break;
                 case (PLAYER_BLACK):
                     if (board->data[7][4].piece_type==PIECE_KING && board->data[7][7].piece_type==PIECE_ROOK && board->data[7][4].capabilities.has_moved==false && board->data[7][7].capabilities.has_moved==false && board->data[7][4].white_threatened==false && board->data[7][5].white_threatened==false && board->data[7][6].white_threatened==false && board->data[7][5].piece_type==EMPTY_SPOT && board->data[7][6].piece_type==EMPTY_SPOT)
-                    move->end_coordinate.rank=7;
-                    move->end_coordinate.file=6;
-                    move->start_coordinate.rank=7;
-                    move->start_coordinate.file=4;
-                    move->rook_end_coordinate.rank=7;
-                    move->rook_end_coordinate.file=5;
-                    move->rook_start_coordinate.rank=7;
-                    move->rook_start_coordinate.file=7;
+                    {
+                        move->end_coordinate.rank=7;
+                        move->end_coordinate.file=6;
+                        move->start_coordinate.rank=7;
+                        move->start_coordinate.file=4;
+                        move->rook_end_coordinate.rank=7;
+                        move->rook_end_coordinate.file=5;
+                        move->rook_start_coordinate.rank=7;
+                        move->rook_start_coordinate.file=7;
+                    }
+                    else
+                    {
+                        panicf("illegal move: black king from e8 to g8");  
+                    }
                     break;
             }
             break;
@@ -1484,40 +1618,79 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
             {
                 case(PLAYER_WHITE):
                     if (board->data[0][4].piece_type==PIECE_KING && board->data[0][0].piece_type==PIECE_ROOK && board->data[0][4].capabilities.has_moved==false && board->data[0][0].capabilities.has_moved==false && board->data[0][4].black_threatened==false && board->data[0][3].black_threatened==false && board->data[0][2].black_threatened==false && board->data[0][1].black_threatened==false && board->data[0][3].piece_type==EMPTY_SPOT && board->data[0][2].piece_type==EMPTY_SPOT && board->data[0][1].piece_type==EMPTY_SPOT)
-                    move->end_coordinate.rank=0;
-                    move->end_coordinate.file=1;
-                    move->start_coordinate.rank=0;
-                    move->start_coordinate.file=4;
-                    move->rook_end_coordinate.rank=0;
-                    move->rook_end_coordinate.file=2;
-                    move->rook_start_coordinate.rank=0;
-                    move->rook_start_coordinate.file=0;
+                    {
+                        move->end_coordinate.rank=0;
+                        move->end_coordinate.file=2;
+                        move->start_coordinate.rank=0;
+                        move->start_coordinate.file=4;
+                        move->rook_end_coordinate.rank=0;
+                        move->rook_end_coordinate.file=3;
+                        move->rook_start_coordinate.rank=0;
+                        move->rook_start_coordinate.file=0;
+                    }
+                    else
+                    {
+                        panicf("illegal move: white king from e1 to b1");  
+                    }
                     break;
                 case (PLAYER_BLACK):
                     if (board->data[0][4].piece_type==PIECE_KING && board->data[0][0].piece_type==PIECE_ROOK && board->data[0][4].capabilities.has_moved==false && board->data[0][0].capabilities.has_moved==false && board->data[0][4].white_threatened==false && board->data[0][3].white_threatened==false && board->data[0][2].white_threatened==false && board->data[0][1].white_threatened==false && board->data[0][3].piece_type==EMPTY_SPOT && board->data[0][2].piece_type==EMPTY_SPOT && board->data[0][1].piece_type==EMPTY_SPOT)
+                    {
                     move->end_coordinate.rank=7;
-                    move->end_coordinate.file=1;
+                    move->end_coordinate.file=2;
                     move->start_coordinate.rank=7;
                     move->start_coordinate.file=4;
                     move->rook_end_coordinate.rank=7;
-                    move->rook_end_coordinate.file=2;
+                    move->rook_end_coordinate.file=3;
                     move->rook_start_coordinate.rank=7;
                     move->rook_start_coordinate.file=0;
+                    }
+                    else
+                    {
+                        panicf("illegal move: black king from e8 to b8");
+                    }
                     break;
             }
             break;
     }
 
     printf("%d %d", move->start_coordinate.file, move->start_coordinate.rank);
-    printf("%d %d", move->end_coordinate.file, move->end_coordinate.rank);
+    printf("%d %d\n", move->end_coordinate.file, move->end_coordinate.rank);
+
 }
 
-void board_apply_move(struct chess_board *board, const struct chess_move *move)
+void board_apply_move(struct chess_board *board, struct chess_move *move)
 {
     //ENSURE TO UPDATE PIECES AS HAVING MOVED IN THIS FUNCTION
-    // TODO: apply a completed move to the board.
-
-    // The final step is to update the the turn of players in the board state.
+    board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_type=move->piece_type;
+    board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color=board->next_move_player;
+    board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.has_moved=true;
+    board->data[move->start_coordinate.rank][move->start_coordinate.file].piece_type=EMPTY_SPOT;
+    board->data[move->start_coordinate.rank][move->start_coordinate.file].piece_color=PLAYER_NONE;
+    if (move->castle_check==true)
+    {
+        board->data[move->rook_end_coordinate.rank][move->rook_end_coordinate.file].piece_type=PIECE_ROOK;
+        board->data[move->rook_end_coordinate.rank][move->rook_end_coordinate.file].piece_color=board->next_move_player;
+        board->data[move->rook_end_coordinate.rank][move->rook_end_coordinate.file].capabilities.has_moved=true;
+        board->data[move->rook_start_coordinate.rank][move->rook_start_coordinate.file].piece_type=EMPTY_SPOT;
+        board->data[move->rook_start_coordinate.rank][move->rook_start_coordinate.file].piece_color=PLAYER_NONE;
+    }
+    if (move->promotion_check==true)
+    {
+        board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_type=move->promotion_identifier;
+    }
+    if (move->en_passant_check==true)
+    {
+        board->data[move->captured_pawn_coord.rank][move->captured_pawn_coord.file].piece_type = EMPTY_SPOT;
+    }
+    move->previous_move_end.rank=move->end_coordinate.rank;
+    move->previous_move_end.file=move->end_coordinate.file;
+    move->previous_move_start.rank=move->start_coordinate.rank;
+    move->previous_move_start.file=move->start_coordinate.file;
+    move->previous_player=board->next_move_player;
+    move->previous_piece=move->piece_type;
+    
+    board_print(board);
     switch (board->next_move_player)
     {
     case PLAYER_WHITE:
@@ -1534,71 +1707,4 @@ void board_summarize(const struct chess_board *board)
     // TODO: print the state of the game.
 }
 
-// Method to print out an example of the board's state for testing
-void board_print(const struct chess_board *board)
-{
-    for (int rank = 0; rank < 9; rank++)
-    {
-        for (int file = 0; file < 8; file++)
-        {
-            if (rank == 8)
-            {
-                // Print off letters on the bottom
-                if (file == 0)
-                {
-                    printf("-  ");
-                }
-                printf("%c  ", number_letter(file));
-            }
-            else
-            {
-                // Print the numbers on the side
-                if (file == 0)
-                {
-                    printf("%d ", 8 - rank);
-                }
-                struct board_spot spot = board->data[7 - rank][file];
 
-                char value;
-
-                switch (spot.piece_type)
-                {
-                case PIECE_PAWN:
-                    value = 'P';
-                    break;
-                case PIECE_ROOK:
-                    value = 'R';
-                    break;
-                case PIECE_KNIGHT:
-                    value = 'N';
-                    break;
-                case PIECE_BISHOP:
-                    value = 'B';
-                    break;
-                case PIECE_KING:
-                    value = 'K';
-                    break;
-                case PIECE_QUEEN:
-                    value = 'Q';
-                    break;
-                default:
-                    value = '-';
-                    break;
-                }
-
-                printf(" %c ", value);
-                // if (spot.black_threatened)
-                //     printf("BT ");
-                // if (spot.white_threatened)
-                //     printf("WT ");
-                // if (!spot.black_threatened && !spot.white_threatened)
-                //     printf("   ");
-
-                if (file == 7)
-                    printf("\n");
-            }
-        }
-    }
-
-    printf("\n \n");
-}
