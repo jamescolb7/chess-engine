@@ -91,9 +91,33 @@ bool parse_move(struct chess_move *move)
     // Each type of move has a distinguishing feature, which makes them easy to classify. Knowing the move type also helps with identifying position of rank and file.
     // Each case also uniquely adds to coordinates, and the ambiguous file indicator if present.
     if (strcmp(notation, "O-O") == 0)
+    {
         move->move_type = SHORT_CASTLE;
+        move->end_coordinate.file = 0;
+        move->end_coordinate.rank = 0;
+        //Provides Storage for rook movement in castle
+        move->castle_check=true;
+        move->rook_end_coordinate;
+        move->rook_start_coordinate;
+        move->ambiguity_identifier = 0;
+        move->ambiguity_check=false;
+        move->promotion_identifier=EMPTY_SPOT;
+        move->promotion_check=false;
+    }
     else if (strcmp(notation, "O-O-O") == 0)
+    {
         move->move_type = LONG_CASTLE;
+        move->end_coordinate.file = 0;
+        move->end_coordinate.rank = 0;
+        //Provides storage for rook movement in castle
+        move->castle_check=true;
+        move->rook_end_coordinate;
+        move->rook_start_coordinate;
+        move->ambiguity_identifier = 0;
+        move->ambiguity_check=false;
+        move->promotion_identifier=EMPTY_SPOT;
+        move->promotion_check=false;
+    }
     else
     {
         switch (length)
@@ -106,6 +130,7 @@ bool parse_move(struct chess_move *move)
             move->ambiguity_check=false;
             move->promotion_identifier=EMPTY_SPOT;
             move->promotion_check=false;
+            move->castle_check=false;
             break;
         case 3:
             move->move_type = PIECE_MOVE_UNAMBIG;
@@ -115,6 +140,7 @@ bool parse_move(struct chess_move *move)
             move->ambiguity_check=false;
             move->promotion_identifier=EMPTY_SPOT;
             move->promotion_check=false;
+            move->castle_check=false;
             break;
         case 4:
             if (notation[2] == '=')
@@ -126,6 +152,7 @@ bool parse_move(struct chess_move *move)
                 move->ambiguity_check=false;
                 move->promotion_identifier=char_piece(notation[3]); //Needs James' function to convert letter into piece type enum
                 move->promotion_check=true;
+                move->castle_check=false;
             }
             else if (notation[1] == 'x')
             {
@@ -137,6 +164,7 @@ bool parse_move(struct chess_move *move)
                 move->ambiguity_check=true;
                 move->promotion_identifier=EMPTY_SPOT;
                 move->promotion_check=false;
+                move->castle_check=false;
             }
             else
             {
@@ -148,6 +176,7 @@ bool parse_move(struct chess_move *move)
                 move->ambiguity_check=true;
                 move->promotion_identifier=EMPTY_SPOT;
                 move->promotion_check=false;
+                move->castle_check=false;
             }
             break;
         case 5:
@@ -159,6 +188,7 @@ bool parse_move(struct chess_move *move)
             move->ambiguity_check=true;
             move->promotion_identifier=EMPTY_SPOT;
             move->promotion_check=false;
+            move->castle_check=false;
             break;
         case 6:
             // Has an ambiguity identifier
@@ -169,6 +199,7 @@ bool parse_move(struct chess_move *move)
             move->ambiguity_check=true;
             move->promotion_identifier=char_piece(notation[5]); //Needs James' function to convert letter into piece type enum
             move->promotion_check=true;
+            move->castle_check=false;
             break;
         }
     }

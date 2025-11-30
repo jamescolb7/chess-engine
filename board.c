@@ -1308,17 +1308,17 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
             break;
 
         case PLAYER_BLACK:
-            if ((move->end_coordinate.rank + 1) < 0)
+            if ((move->end_coordinate.rank + 1) > 7)
                 panicf("Move completion error: black pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
             else if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_color == PLAYER_BLACK)
             {
-                move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                move->start_coordinate.rank = move->end_coordinate.rank + 1;
                 move->start_coordinate.file = move->end_coordinate.file;
                 board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved = false;
             }
-            else if (move->end_coordinate.rank == 3 && board->data[move->end_coordinate.rank + 2][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank + 2][move->end_coordinate.file].piece_color == PLAYER_BLACK)
+            else if (move->end_coordinate.rank == 4 && board->data[move->end_coordinate.rank + 2][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank + 2][move->end_coordinate.file].piece_color == PLAYER_BLACK)
             {
-                move->start_coordinate.rank = move->end_coordinate.rank - 2;
+                move->start_coordinate.rank = move->end_coordinate.rank + 2;
                 move->start_coordinate.file = move->end_coordinate.file;
                 board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved = true;
             }
@@ -1352,11 +1352,11 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
             break;
 
         case PLAYER_BLACK:
-            if ((move->end_coordinate.rank + 1) < 0)
+            if ((move->end_coordinate.rank + 1) > 7)
                 panicf("move completion error: black pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
-            else if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_color == PLAYER_BLACK && move->end_coordinate.rank == 7)
+            else if (board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_color == PLAYER_BLACK && move->end_coordinate.rank == 0)
             {
-                move->start_coordinate.rank = move->end_coordinate.rank - 1;
+                move->start_coordinate.rank = move->end_coordinate.rank + 1;
                 move->start_coordinate.file = move->end_coordinate.file;
                 board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.just_double_moved = false;
             }
@@ -1367,42 +1367,40 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
         break;
     case PAWN_CAPTURE:
         struct board_coordinate coordinate = move->end_coordinate;
-        if (coordinate.file - 1 >= 0 && coordinate.file + 1 <= 7)
         {
             switch (board->next_move_player)
             {
             case PLAYER_WHITE:
-                // Checks from the bottom
-                if ((coordinate.rank - 1) < 1 && coordinate.rank <= 7)
+                if ((move->end_coordinate.rank - 1) < 0)
+                    panicf("move completion error: white pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
+                else if (board->data[coordinate.rank][coordinate.file].piece_type == EMPTY_SPOT && board->data[coordinate.rank - 1][coordinate.file].capabilities.just_double_moved == true && board->data[coordinate.rank - 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank - 1][move->end_coordinate.file].piece_color != board->next_move_player)
                 {
-                    // coordinate.file - move->ambiguity_identifier
-                    if (coordinate.file - 1 == move->ambiguity_identifier && coordinate.file - 1 >= 0 && coordinate.file - 1 <= 7 && board->data[coordinate.rank - 1][coordinate.file - 1].piece_type == PIECE_PAWN && board->data[coordinate.rank - 1][coordinate.file - 1].piece_color == PLAYER_WHITE)
-                    {
-                        move->start_coordinate.rank = move->end_coordinate.rank - 1;
-                        move->start_coordinate.file = move->end_coordinate.file - 1;
-                    }
-                    else if (coordinate.file + 1 == move->ambiguity_identifier && coordinate.file + 1 >= 0 && coordinate.file + 1 <= 7 && board->data[coordinate.rank - 1][coordinate.file + 1].piece_type == PIECE_PAWN && board->data[coordinate.rank - 1][coordinate.file + 1].piece_color == PLAYER_WHITE)
-                    {
-                        move->start_coordinate.rank = move->end_coordinate.rank - 1;
-                        move->start_coordinate.file = move->end_coordinate.file + 1;
-                    }
-                    else if (coordinate.file - 1 >= 0 && coordinate.file - 1 <= 7 && board->data[coordinate.rank - 1][coordinate.file - 1].piece_type == PIECE_PAWN && board->data[coordinate.rank - 1][coordinate.file - 1].piece_color == PLAYER_WHITE)
-                    {
-                        move->start_coordinate.rank = move->end_coordinate.rank - 1;
-                        move->start_coordinate.file = move->end_coordinate.file - 1;
-                    }
-                    else if (coordinate.file + 1 >= 0 && coordinate.file + 1 <= 7 && board->data[coordinate.rank - 1][coordinate.file + 1].piece_type == PIECE_PAWN && board->data[coordinate.rank - 1][coordinate.file + 1].piece_color == PLAYER_WHITE)
-                    {
-                        move->start_coordinate.rank = move->end_coordinate.rank - 1;
-                        move->start_coordinate.file = move->end_coordinate.file + 1;
-                    }
+                    move->start_coordinate.rank = coordinate.rank - 1;
+                    move->start_coordinate.rank = coordinate.file + (move->ambiguity_identifier - coordinate.file);
                 }
+                else if (board->data[coordinate.rank][coordinate.file].piece_type != EMPTY_SPOT && board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color != board->next_move_player && board->data[coordinate.rank - 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_type == PIECE_PAWN && board->data[coordinate.rank - 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_color == board->next_move_player)
+                {
+                    move->start_coordinate.rank = coordinate.rank - 1;
+                    move->start_coordinate.rank = coordinate.file + (move->ambiguity_identifier - coordinate.file);
+                }
+                else
+                    panicf("move completion error: white pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
                 break;
             case PLAYER_BLACK:
-                // Checks from the top
-                if ((coordinate.rank + 1) > 7)
+                if ((move->end_coordinate.rank + 1) > 7)
+                    panicf("move completion error: black pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
+                else if (board->data[coordinate.rank][coordinate.file].piece_type == EMPTY_SPOT && board->data[coordinate.rank + 1][coordinate.file].capabilities.just_double_moved == true && board->data[coordinate.rank - 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_type == PIECE_PAWN && board->data[move->end_coordinate.rank + 1][move->end_coordinate.file].piece_color != board->next_move_player)
                 {
+                    move->start_coordinate.rank = coordinate.rank + 1;
+                    move->start_coordinate.rank = coordinate.file + (move->ambiguity_identifier - coordinate.file);
                 }
+                else if (board->data[coordinate.rank][coordinate.file].piece_type != EMPTY_SPOT && board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color != board->next_move_player && board->data[coordinate.rank + 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_type == PIECE_PAWN && board->data[coordinate.rank + 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_color == board->next_move_player)
+                {
+                    move->start_coordinate.rank = coordinate.rank + 1;
+                    move->start_coordinate.rank = coordinate.file + (move->ambiguity_identifier - coordinate.file);
+                }
+                else
+                    panicf("move completion error: black pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
                 break;
             }
         }
@@ -1416,23 +1414,98 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
         break;
     case PIECE_CAPTURE:
         int num_pieces = find_piece(move, board);
-        if (num_pieces == 0 || num_pieces > 1 || board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_type == EMPTY_SPOT)
+        if (num_pieces == 0 || num_pieces > 1 || board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_type == EMPTY_SPOT || board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color == board->next_move_player)
         {
             panicf("%s %s to %c%d", player_string(board->next_move_player), piece_string(move->piece_type), move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
         }
         break;
     case PAWN_CAPTURE_AND_PROMOTE:
-
+        struct board_coordinate coordinate = move->end_coordinate;
+        {
+            switch (board->next_move_player)
+            {
+            case PLAYER_WHITE:
+                if ((move->end_coordinate.rank - 1) < 0)
+                    panicf("move completion error: white pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
+                else if (board->data[coordinate.rank][coordinate.file].piece_type != EMPTY_SPOT && board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color != board->next_move_player && board->data[coordinate.rank - 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_type == PIECE_PAWN && board->data[coordinate.rank - 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_color == board->next_move_player && move->end_coordinate.rank == 7)
+                {
+                    move->start_coordinate.rank = coordinate.rank - 1;
+                    move->start_coordinate.rank = coordinate.file + (move->ambiguity_identifier - coordinate.file);
+                }
+                else
+                    panicf("move completion error: white pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
+                break;
+            case PLAYER_BLACK:
+                if ((move->end_coordinate.rank + 1) > 7)
+                    panicf("move completion error: black pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
+                else if (board->data[coordinate.rank][coordinate.file].piece_type != EMPTY_SPOT && board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color != board->next_move_player && board->data[coordinate.rank + 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_type == PIECE_PAWN && board->data[coordinate.rank + 1][coordinate.file + (move->ambiguity_identifier - coordinate.file)].piece_color == board->next_move_player && move->end_coordinate.rank == 0)
+                {
+                    move->start_coordinate.rank = coordinate.rank + 1;
+                    move->start_coordinate.rank = coordinate.file + (move->ambiguity_identifier - coordinate.file);
+                }
+                else
+                    panicf("move completion error: black pawn to %c%d", move->end_coordinate.file + 'a', move->end_coordinate.rank + 1);
+                break;
+            }
+        }
         break;
 
         // These cannot be completed until a threat model has been made to extend threat ranges.
-        //  case SHORT_CASTLE:
+         case SHORT_CASTLE:
+            switch (board->next_move_player)
+            {
+                case(PLAYER_WHITE):
+                    if (board->data[0][4].piece_type==PIECE_KING && board->data[0][7].piece_type==PIECE_ROOK && board->data[0][4].capabilities.has_moved==false && board->data[0][7].capabilities.has_moved==false && board->data[0][4].black_threatened==false && board->data[0][5].black_threatened==false && board->data[0][6].black_threatened==false && board->data[0][5].piece_type==EMPTY_SPOT && board->data[0][6].piece_type==EMPTY_SPOT)
+                    move->end_coordinate.rank=0;
+                    move->end_coordinate.file=6;
+                    move->start_coordinate.rank=0;
+                    move->start_coordinate.file=4;
+                    move->rook_end_coordinate.rank=0;
+                    move->rook_end_coordinate.file=5;
+                    move->rook_start_coordinate.rank=0;
+                    move->rook_start_coordinate.file=7;
+                    break;
+                case (PLAYER_BLACK):
+                    if (board->data[7][4].piece_type==PIECE_KING && board->data[7][7].piece_type==PIECE_ROOK && board->data[7][4].capabilities.has_moved==false && board->data[7][7].capabilities.has_moved==false && board->data[7][4].white_threatened==false && board->data[7][5].white_threatened==false && board->data[7][6].white_threatened==false && board->data[7][5].piece_type==EMPTY_SPOT && board->data[7][6].piece_type==EMPTY_SPOT)
+                    move->end_coordinate.rank=7;
+                    move->end_coordinate.file=6;
+                    move->start_coordinate.rank=7;
+                    move->start_coordinate.file=4;
+                    move->rook_end_coordinate.rank=7;
+                    move->rook_end_coordinate.file=5;
+                    move->rook_start_coordinate.rank=7;
+                    move->rook_start_coordinate.file=7;
+                    break;
+            }
+            break;
 
-        //     break;
-
-        // case LONG_CASTLE:
-
-        //     break;
+        case LONG_CASTLE:
+            switch (board->next_move_player)
+            {
+                case(PLAYER_WHITE):
+                    if (board->data[0][4].piece_type==PIECE_KING && board->data[0][0].piece_type==PIECE_ROOK && board->data[0][4].capabilities.has_moved==false && board->data[0][0].capabilities.has_moved==false && board->data[0][4].black_threatened==false && board->data[0][3].black_threatened==false && board->data[0][2].black_threatened==false && board->data[0][1].black_threatened==false && board->data[0][3].piece_type==EMPTY_SPOT && board->data[0][2].piece_type==EMPTY_SPOT && board->data[0][1].piece_type==EMPTY_SPOT)
+                    move->end_coordinate.rank=0;
+                    move->end_coordinate.file=1;
+                    move->start_coordinate.rank=0;
+                    move->start_coordinate.file=4;
+                    move->rook_end_coordinate.rank=0;
+                    move->rook_end_coordinate.file=2;
+                    move->rook_start_coordinate.rank=0;
+                    move->rook_start_coordinate.file=0;
+                    break;
+                case (PLAYER_BLACK):
+                    if (board->data[0][4].piece_type==PIECE_KING && board->data[0][0].piece_type==PIECE_ROOK && board->data[0][4].capabilities.has_moved==false && board->data[0][0].capabilities.has_moved==false && board->data[0][4].white_threatened==false && board->data[0][3].white_threatened==false && board->data[0][2].white_threatened==false && board->data[0][1].white_threatened==false && board->data[0][3].piece_type==EMPTY_SPOT && board->data[0][2].piece_type==EMPTY_SPOT && board->data[0][1].piece_type==EMPTY_SPOT)
+                    move->end_coordinate.rank=7;
+                    move->end_coordinate.file=1;
+                    move->start_coordinate.rank=7;
+                    move->start_coordinate.file=4;
+                    move->rook_end_coordinate.rank=7;
+                    move->rook_end_coordinate.file=2;
+                    move->rook_start_coordinate.rank=7;
+                    move->rook_start_coordinate.file=0;
+                    break;
+            }
+            break;
     }
 
     printf("%d %d", move->start_coordinate.file, move->start_coordinate.rank);
@@ -1441,6 +1514,7 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
 
 void board_apply_move(struct chess_board *board, const struct chess_move *move)
 {
+    //ENSURE TO UPDATE PIECES AS HAVING MOVED IN THIS FUNCTION
     // TODO: apply a completed move to the board.
 
     // The final step is to update the the turn of players in the board state.

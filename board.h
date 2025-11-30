@@ -80,6 +80,10 @@ struct chess_move
     enum chess_piece piece_type;
     struct board_coordinate end_coordinate;
     struct board_coordinate start_coordinate;
+    //Castle Movement
+    bool castle_check;
+    struct board_coordinate rook_end_coordinate;
+    struct board_coordinate rook_start_coordinate;
     // Ambiguity Identifier indicates which file the move started from
     int ambiguity_identifier;
     bool ambiguity_check;
