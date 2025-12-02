@@ -1667,9 +1667,9 @@ void board_apply_move(struct chess_board *board, struct chess_move *move)
     move->previous_piece=move->piece_type;
     //Illegal previous move check
     update_threat_range(board);
-    for (int rank=0; rank<7; rank++)
+    for (int rank=0; rank<8; rank++)
     {
-        for (int file=0; file<7; file++)
+        for (int file=0; file<8; file++)
         {
             if (board->data[rank][file].piece_type==PIECE_KING && board->data[rank][file].piece_color==move->previous_player)
             {
@@ -1677,14 +1677,14 @@ void board_apply_move(struct chess_board *board, struct chess_move *move)
                 {
                     if (board->data[rank][file].black_threatened==true)
                     {
-                        panicf("illegal move: %s %s from %c%d to %c%d",player_string(move->previous_player), piece_string(move->previous_piece), move->previous_move_start.file+"a", move->previous_move_start.rank+1, move->previous_move_end.file+"a", move->previous_move_end.rank+1);
+                        panicf("illegal move: %s %s from %c%d to %c%d",player_string(move->previous_player), piece_string(move->previous_piece), move->previous_move_start.file+'a', move->previous_move_start.rank+1, move->previous_move_end.file+'a', move->previous_move_end.rank+1);
                     }
                 }
                 if (move->previous_player==PLAYER_BLACK)
                 {
                     if (board->data[rank][file].white_threatened==true)
                     {
-                        panicf("illegal move: %s %s from %c%d to %c%d",player_string(move->previous_player), piece_string(move->previous_piece), move->previous_move_start.file+"a", move->previous_move_start.rank+1, move->previous_move_end.file+"a", move->previous_move_end.rank+1);
+                        panicf("illegal move: %s %s from %c%d to %c%d",player_string(move->previous_player), piece_string(move->previous_piece), move->previous_move_start.file+'a', move->previous_move_start.rank+1, move->previous_move_end.file+'a', move->previous_move_end.rank+1);
                     }
                 }
             }
@@ -1704,7 +1704,7 @@ void board_apply_move(struct chess_board *board, struct chess_move *move)
 
 void board_summarize(const struct chess_board *board)
 {
-    for (int rank=0; rank<7; )
+    //for (int rank=0; rank<7; );
 }
 
 
