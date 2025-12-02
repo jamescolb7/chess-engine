@@ -1354,7 +1354,9 @@ int find_piece(struct chess_move *move, struct chess_board *board)
 void board_complete_move(struct chess_board *board, struct chess_move *move)
 {
     
-
+    //Num pieces is initialised here. It will be set equal to the value of int find_pieces(). This function outputs how many of a specific piece can move to an end coordinate, and passes by reference the start coordinate of the first one it finds back
+    //It also has logic for if there is an ambiguity identifier for the starting file, where it only increments if the piece is in that file.
+    //If the value of pieces found is 0 or greater than 1 (i.e 2+) then it will cause error behaviour, as that means there are multiple ways of completing the move
     int num_pieces;
     //  Moves will be completed based on what type of move was input, this makes checks a lot easier
     switch (move->move_type)
@@ -1415,6 +1417,7 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
 
         break;
     }
+    //Ensures pawn is moving to last rank
     case PAWN_MOVE_AND_PROMOTE:
         switch (board->next_move_player)
         {
@@ -1445,6 +1448,7 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
             break;
         }
         break;
+    //Has logic for both regular and en passant pawn captures
     case PAWN_CAPTURE:
         struct board_coordinate coordinate = move->end_coordinate;
         {
@@ -1491,6 +1495,7 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
             }
         }
         break;
+    //Checks that there is only 1 piece in the designated file, and then moves
     case PIECE_MOVE_AMBIG:
     {
         num_pieces = find_piece(move, board);
@@ -1500,6 +1505,7 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
         }
         break;
     }
+    //Ensures there is a piece to be captured
     case PIECE_CAPTURE:
     {
         num_pieces = find_piece(move, board);
@@ -1509,6 +1515,7 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
         }
         break;
     }
+    //Ensures the pawn is moving to the last rank, and that they are capturing
     case PAWN_CAPTURE_AND_PROMOTE:
         struct board_coordinate coordinate2 = move->end_coordinate;
         {
@@ -1539,7 +1546,7 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
             }
         }
         break;
-
+        //For if a piece is capturing unambiguously, ensures there is a piece on the tile they are taking
         case PIECE_CAPTURE_UNAMBIG:
             num_pieces = find_piece(move, board);
             if (num_pieces == 0 || num_pieces > 1 || board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_type == EMPTY_SPOT || board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color == board->next_move_player)
@@ -1548,8 +1555,8 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
             }
             break;
 
-        // These cannot be completed until a threat model has been made to extend threat ranges.
-         case SHORT_CASTLE:
+        //Logic for if a short castle is input, ensures that there are no pieces in the way, and that the king is not moving from or through check
+        case SHORT_CASTLE:
             switch (board->next_move_player)
             {
                 case(PLAYER_WHITE):
@@ -1588,7 +1595,7 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
                     break;
             }
             break;
-
+        //Logic for if a long castle is input, ensures that there are no pieces in the way, and that the king is not moving from or through check
         case LONG_CASTLE:
             switch (board->next_move_player)
             {
@@ -1638,11 +1645,13 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
 void board_apply_move(struct chess_board *board, struct chess_move *move)
 {
     //ENSURE TO UPDATE PIECES AS HAVING MOVED IN THIS FUNCTION
+    //Erases the value at the start coordinate, and moves it to the end coordinate.
     board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_type=move->piece_type;
     board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_color=board->next_move_player;
     board->data[move->end_coordinate.rank][move->end_coordinate.file].capabilities.has_moved=true;
     board->data[move->start_coordinate.rank][move->start_coordinate.file].piece_type=EMPTY_SPOT;
     board->data[move->start_coordinate.rank][move->start_coordinate.file].piece_color=PLAYER_NONE;
+    //Sub-routine for if the rook also needs to move
     if (move->castle_check==true)
     {
         board->data[move->rook_end_coordinate.rank][move->rook_end_coordinate.file].piece_type=PIECE_ROOK;
@@ -1651,14 +1660,18 @@ void board_apply_move(struct chess_board *board, struct chess_move *move)
         board->data[move->rook_start_coordinate.rank][move->rook_start_coordinate.file].piece_type=EMPTY_SPOT;
         board->data[move->rook_start_coordinate.rank][move->rook_start_coordinate.file].piece_color=PLAYER_NONE;
     }
+    //Sub routine to change the piece from a pawn to the specified piece
     if (move->promotion_check==true)
     {
         board->data[move->end_coordinate.rank][move->end_coordinate.file].piece_type=move->promotion_identifier;
     }
+    //Removes the pawn in the sqaure below the capture for en-passant
     if (move->en_passant_check==true)
     {
         board->data[move->captured_pawn_coord.rank][move->captured_pawn_coord.file].piece_type = EMPTY_SPOT;
     }
+    //This code is now redundant because I moved where illegal move checks happen, but I didn't want to rewrite the code, so I kept it
+    //Stores the previous move information for illegal move output
     move->previous_move_end.rank=move->end_coordinate.rank;
     move->previous_move_end.file=move->end_coordinate.file;
     move->previous_move_start.rank=move->start_coordinate.rank;
@@ -1667,6 +1680,9 @@ void board_apply_move(struct chess_board *board, struct chess_move *move)
     move->previous_piece=move->piece_type;
     //Illegal previous move check
     update_threat_range(board);
+    //Checks if the king is in danger after the move has been applied, if he still is it's an illegal move!
+    //It is alright to have this at the end of apply move, since if the move IS checkmate (i.e no moves are legal following it) that will be the last input
+    //Since it will be the opposing player putting them in check/mate, there will be no issues
     for (int rank=0; rank<8; rank++)
     {
         for (int file=0; file<8; file++)
@@ -1690,6 +1706,7 @@ void board_apply_move(struct chess_board *board, struct chess_move *move)
             }
         }
     }
+    //Swaps who is playing
     board_print(board);
     switch (board->next_move_player)
     {
