@@ -1353,31 +1353,7 @@ int find_piece(struct chess_move *move, struct chess_board *board)
 
 void board_complete_move(struct chess_board *board, struct chess_move *move)
 {
-    //Illegal previous move check
-    update_threat_range(board);
-    for (int rank=0; rank<7; rank++)
-    {
-        for (int file=0; file<7; file++)
-        {
-            if (board->data[rank][file].piece_type==PIECE_KING && board->data[rank][file].piece_color==move->previous_player)
-            {
-                if (move->previous_player==PLAYER_WHITE)
-                {
-                    if (board->data[rank][file].black_threatened==true)
-                    {
-                        panicf("illegal move: %s %s from %c%d to %c%d",player_string(move->previous_player), piece_string(move->previous_piece), move->previous_move_start.file+"a", move->previous_move_start.rank+1, move->previous_move_end.file+"a", move->previous_move_end.rank+1);
-                    }
-                }
-                if (move->previous_player==PLAYER_BLACK)
-                {
-                    if (board->data[rank][file].white_threatened==true)
-                    {
-                        panicf("illegal move: %s %s from %c%d to %c%d",player_string(move->previous_player), piece_string(move->previous_piece), move->previous_move_start.file+"a", move->previous_move_start.rank+1, move->previous_move_end.file+"a", move->previous_move_end.rank+1);
-                    }
-                }
-            }
-        }
-    }
+    
 
     int num_pieces;
     //  Moves will be completed based on what type of move was input, this makes checks a lot easier
@@ -1689,7 +1665,31 @@ void board_apply_move(struct chess_board *board, struct chess_move *move)
     move->previous_move_start.file=move->start_coordinate.file;
     move->previous_player=board->next_move_player;
     move->previous_piece=move->piece_type;
-    
+    //Illegal previous move check
+    update_threat_range(board);
+    for (int rank=0; rank<7; rank++)
+    {
+        for (int file=0; file<7; file++)
+        {
+            if (board->data[rank][file].piece_type==PIECE_KING && board->data[rank][file].piece_color==move->previous_player)
+            {
+                if (move->previous_player==PLAYER_WHITE)
+                {
+                    if (board->data[rank][file].black_threatened==true)
+                    {
+                        panicf("illegal move: %s %s from %c%d to %c%d",player_string(move->previous_player), piece_string(move->previous_piece), move->previous_move_start.file+"a", move->previous_move_start.rank+1, move->previous_move_end.file+"a", move->previous_move_end.rank+1);
+                    }
+                }
+                if (move->previous_player==PLAYER_BLACK)
+                {
+                    if (board->data[rank][file].white_threatened==true)
+                    {
+                        panicf("illegal move: %s %s from %c%d to %c%d",player_string(move->previous_player), piece_string(move->previous_piece), move->previous_move_start.file+"a", move->previous_move_start.rank+1, move->previous_move_end.file+"a", move->previous_move_end.rank+1);
+                    }
+                }
+            }
+        }
+    }
     board_print(board);
     switch (board->next_move_player)
     {
@@ -1704,7 +1704,7 @@ void board_apply_move(struct chess_board *board, struct chess_move *move)
 
 void board_summarize(const struct chess_board *board)
 {
-    // TODO: print the state of the game.
+    for (int rank=0; rank<7; )
 }
 
 
