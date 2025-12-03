@@ -189,48 +189,6 @@ void board_initialize(struct chess_board *board)
                 piece_type = PIECE_PAWN;
             }
 
-            // if (rank == 3 && file == 3)
-            // {
-            //     piece_color = PLAYER_WHITE;
-            //     piece_type = PIECE_BISHOP;
-            // }
-
-            // if (rank == 6 && file == 1)
-            // {
-            //     piece_color = PLAYER_BLACK;
-            //     piece_type = PIECE_ROOK;
-            // }
-
-            // if (rank == 1 && file == 1)
-            // {
-            //     piece_color = PLAYER_WHITE;
-            //     piece_type = PIECE_KNIGHT;
-            // }
-
-            // if (rank == 1 && file == 3)
-            // {
-            //     piece_color = PLAYER_WHITE;
-            //     piece_type = PIECE_PAWN;
-            // }
-
-            // if (rank == 0 && file == 4)
-            // {
-            //     piece_color = PLAYER_WHITE;
-            //     piece_type = PIECE_BISHOP;
-            // }
-
-            // if (rank == 6 && file == 4)
-            // {
-            //     piece_color = PLAYER_BLACK;
-            //     piece_type = PIECE_PAWN;
-            // }
-
-            // if (rank == 7 && file == 4)
-            // {
-            //     piece_color = PLAYER_BLACK;
-            //     piece_type = PIECE_QUEEN;
-            // }
-
             // Update the board with the coordinate and piece
             struct board_spot spot = {
                 piece_type,
@@ -271,7 +229,6 @@ bool has_piece(struct chess_board *board, int rank, int file, enum chess_player 
 
 void update_threat(struct chess_board *board, int rank, int file, enum chess_player color)
 {
-    //|| board->data[rank][file].piece_color == color
     if (rank < 0 || rank > 7 || file < 0 || file > 7)
         return;
 
@@ -693,7 +650,7 @@ int find_piece(struct chess_move *move, struct chess_board *board)
 
     // Check the 8 squares around the end square
     case PIECE_KNIGHT:
-        // Checking all 8 squares individually is a hacky solution, but I am fucking tired as shit and I don't care anymore
+        // Checking all 8 squares individually is a hacky solution, we know.
         // This checks each square individually, unless that square index is out of range.
         // Top-Top Right Square Check (Rank+2, File +1)
         if (move->end_coordinate.rank + 2 < 8 && move->end_coordinate.file + 1 < 8)

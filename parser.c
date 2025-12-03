@@ -89,7 +89,6 @@ bool parse_move(struct chess_move *move)
             panicf("Parse error at character %c\n", c);
     } while (flag == true);
     length++;
-    puts(notation);
 
     // There are only 9 ways of writing out a move in chess, excluding castling it is 7
     // Each type of move has a distinguishing feature, which makes them easy to classify. Knowing the move type also helps with identifying position of rank and file.
@@ -99,30 +98,30 @@ bool parse_move(struct chess_move *move)
         move->move_type = SHORT_CASTLE;
         move->end_coordinate.file = 0;
         move->end_coordinate.rank = 0;
-        //Provides Storage for rook movement in castle
-        move->castle_check=true;
+        // Provides Storage for rook movement in castle
+        move->castle_check = true;
         move->rook_end_coordinate;
         move->rook_start_coordinate;
         move->ambiguity_identifier = 0;
-        move->ambiguity_check=false;
-        move->promotion_identifier=EMPTY_SPOT;
-        move->promotion_check=false;
-        move->en_passant_check=false;
+        move->ambiguity_check = false;
+        move->promotion_identifier = EMPTY_SPOT;
+        move->promotion_check = false;
+        move->en_passant_check = false;
     }
     else if (strcmp(notation, "O-O-O") == 0)
     {
         move->move_type = LONG_CASTLE;
         move->end_coordinate.file = 0;
         move->end_coordinate.rank = 0;
-        //Provides storage for rook movement in castle
-        move->castle_check=true;
+        // Provides storage for rook movement in castle
+        move->castle_check = true;
         move->rook_end_coordinate;
         move->rook_start_coordinate;
         move->ambiguity_identifier = 0;
-        move->ambiguity_check=false;
-        move->promotion_identifier=EMPTY_SPOT;
-        move->promotion_check=false;
-        move->en_passant_check=false;
+        move->ambiguity_check = false;
+        move->promotion_identifier = EMPTY_SPOT;
+        move->promotion_check = false;
+        move->en_passant_check = false;
     }
     else
     {
@@ -133,22 +132,22 @@ bool parse_move(struct chess_move *move)
             move->end_coordinate.file = (notation[0] - 'a');
             move->end_coordinate.rank = (notation[1] - '1');
             move->ambiguity_identifier = 0;
-            move->ambiguity_check=false;
-            move->promotion_identifier=EMPTY_SPOT;
-            move->promotion_check=false;
-            move->castle_check=false;
-            move->en_passant_check=false;
+            move->ambiguity_check = false;
+            move->promotion_identifier = EMPTY_SPOT;
+            move->promotion_check = false;
+            move->castle_check = false;
+            move->en_passant_check = false;
             break;
         case 3:
             move->move_type = PIECE_MOVE_UNAMBIG;
             move->end_coordinate.file = (notation[1] - 'a');
             move->end_coordinate.rank = (notation[2] - '1');
             move->ambiguity_identifier = 0;
-            move->ambiguity_check=false;
-            move->promotion_identifier=EMPTY_SPOT;
-            move->promotion_check=false;
-            move->castle_check=false;
-            move->en_passant_check=false;
+            move->ambiguity_check = false;
+            move->promotion_identifier = EMPTY_SPOT;
+            move->promotion_check = false;
+            move->castle_check = false;
+            move->en_passant_check = false;
             break;
         case 4:
             if (notation[2] == '=')
@@ -157,24 +156,24 @@ bool parse_move(struct chess_move *move)
                 move->end_coordinate.file = (notation[0] - 'a');
                 move->end_coordinate.rank = (notation[1] - '1');
                 move->ambiguity_identifier = 0;
-                move->ambiguity_check=false;
-                move->promotion_identifier=char_piece(notation[3]); //Needs James' function to convert letter into piece type enum
-                move->promotion_check=true;
-                move->castle_check=false;
-                move->en_passant_check=false;
+                move->ambiguity_check = false;
+                move->promotion_identifier = char_piece(notation[3]); // Needs James' function to convert letter into piece type enum
+                move->promotion_check = true;
+                move->castle_check = false;
+                move->en_passant_check = false;
             }
-            else if (notation[1] == 'x' && move->piece_type==PIECE_PAWN)
+            else if (notation[1] == 'x' && move->piece_type == PIECE_PAWN)
             {
                 // Has an Ambiguity Identifier
                 move->move_type = PAWN_CAPTURE;
                 move->end_coordinate.file = (notation[2] - 'a');
                 move->end_coordinate.rank = (notation[3] - '1');
                 move->ambiguity_identifier = (notation[0] - 'a');
-                move->ambiguity_check=true;
-                move->promotion_identifier=EMPTY_SPOT;
-                move->promotion_check=false;
-                move->castle_check=false;
-                move->en_passant_check=false;
+                move->ambiguity_check = true;
+                move->promotion_identifier = EMPTY_SPOT;
+                move->promotion_check = false;
+                move->castle_check = false;
+                move->en_passant_check = false;
                 move->captured_pawn_coord;
             }
             else if (notation[1] == 'x')
@@ -183,11 +182,11 @@ bool parse_move(struct chess_move *move)
                 move->end_coordinate.file = (notation[2] - 'a');
                 move->end_coordinate.rank = (notation[3] - '1');
                 move->ambiguity_identifier = 0;
-                move->ambiguity_check=false;
-                move->promotion_identifier=EMPTY_SPOT;
-                move->promotion_check=false;
-                move->castle_check=false;
-                move->en_passant_check=false;
+                move->ambiguity_check = false;
+                move->promotion_identifier = EMPTY_SPOT;
+                move->promotion_check = false;
+                move->castle_check = false;
+                move->en_passant_check = false;
                 move->captured_pawn_coord;
             }
             else
@@ -197,11 +196,11 @@ bool parse_move(struct chess_move *move)
                 move->end_coordinate.file = (notation[2] - 'a');
                 move->end_coordinate.rank = (notation[3] - '1');
                 move->ambiguity_identifier = (notation[1] - 'a');
-                move->ambiguity_check=true;
-                move->promotion_identifier=EMPTY_SPOT;
-                move->promotion_check=false;
-                move->castle_check=false;
-                move->en_passant_check=false;
+                move->ambiguity_check = true;
+                move->promotion_identifier = EMPTY_SPOT;
+                move->promotion_check = false;
+                move->castle_check = false;
+                move->en_passant_check = false;
             }
             break;
         case 5:
@@ -210,11 +209,11 @@ bool parse_move(struct chess_move *move)
             move->end_coordinate.file = (notation[3] - 'a');
             move->end_coordinate.rank = (notation[4] - '1');
             move->ambiguity_identifier = (notation[1] - 'a');
-            move->ambiguity_check=true;
-            move->promotion_identifier=EMPTY_SPOT;
-            move->promotion_check=false;
-            move->castle_check=false;
-            move->en_passant_check=false;
+            move->ambiguity_check = true;
+            move->promotion_identifier = EMPTY_SPOT;
+            move->promotion_check = false;
+            move->castle_check = false;
+            move->en_passant_check = false;
             break;
         case 6:
             // Has an ambiguity identifier
@@ -222,17 +221,17 @@ bool parse_move(struct chess_move *move)
             move->end_coordinate.file = (notation[2] - 'a');
             move->end_coordinate.rank = (notation[3] - '1');
             move->ambiguity_identifier = (notation[1] - 'a');
-            move->ambiguity_check=true;
-            move->promotion_identifier=char_piece(notation[5]); //Needs James' function to convert letter into piece type enum
-            move->promotion_check=true;
-            move->castle_check=false;
-            move->en_passant_check=false;
+            move->ambiguity_check = true;
+            move->promotion_identifier = char_piece(notation[5]); // Needs James' function to convert letter into piece type enum
+            move->promotion_check = true;
+            move->castle_check = false;
+            move->en_passant_check = false;
             break;
         }
     }
     move->previous_move_end;
     move->previous_move_start;
-    //Makes sure that the file, rank, and ambiguity identifier are within expected values (0-7 inclusive), and if not returns a parse error of the offending character
+    // Makes sure that the file, rank, and ambiguity identifier are within expected values (0-7 inclusive), and if not returns a parse error of the offending character
     if (move->ambiguity_identifier < 0 || move->ambiguity_identifier > 7)
         panicf("Parse error at character %c", move->ambiguity_identifier + 'a');
     if (move->end_coordinate.file < 0 || move->end_coordinate.file > 7)
