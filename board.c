@@ -1609,9 +1609,6 @@ void board_complete_move(struct chess_board *board, struct chess_move *move)
         }
         break;
     }
-
-    printf("%d %d", move->start_coordinate.file, move->start_coordinate.rank);
-    printf("%d %d\n", move->end_coordinate.file, move->end_coordinate.rank);
 }
 
 void board_apply_move(struct chess_board *board, struct chess_move *move)
@@ -1641,6 +1638,7 @@ void board_apply_move(struct chess_board *board, struct chess_move *move)
     if (move->en_passant_check == true)
     {
         board->data[move->captured_pawn_coord.rank][move->captured_pawn_coord.file].piece_type = EMPTY_SPOT;
+        board->data[move->captured_pawn_coord.rank][move->captured_pawn_coord.file].piece_color = PLAYER_NONE;
     }
     // This code is now redundant because I moved where illegal move checks happen, but I didn't want to rewrite the code, so I kept it
     // Stores the previous move information for illegal move output
@@ -1679,7 +1677,6 @@ void board_apply_move(struct chess_board *board, struct chess_move *move)
         }
     }
     // Swaps who is playing
-    board_print(board);
     switch (board->next_move_player)
     {
     case PLAYER_WHITE:
