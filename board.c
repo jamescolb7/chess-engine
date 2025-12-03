@@ -427,56 +427,23 @@ void update_threat_range(struct chess_board *board)
                 break;
             case PIECE_KNIGHT:
                 // Above knight
-                int up_occ[2] = {0, 0};
+                // Left/right sides
+                update_threat(board, rank + 1, file + 2, piece_color);
+                update_threat(board, rank + 1, file - 2, piece_color);
 
-                for (int i = 0; i < 2; i++)
-                {
-                    if (has_piece(board, rank + i + 1, file, piece_color))
-                    {
-                        up_occ[i] = 1;
-                    }
-                }
-
-                // The first above knight
-                if (!up_occ[0])
-                {
-                    // Left/right sides
-                    update_threat(board, rank + 1, file + 2, piece_color);
-                    update_threat(board, rank + 1, file - 2, piece_color);
-
-                    // Second above knight
-                    if (!up_occ[1])
-                    {
-                        update_threat(board, rank + 2, file + 1, piece_color);
-                        update_threat(board, rank + 2, file - 1, piece_color);
-                    }
-                }
+                // Second above knight
+                update_threat(board, rank + 2, file + 1, piece_color);
+                update_threat(board, rank + 2, file - 1, piece_color);
 
                 // Below knight
-                int down_occ[2] = {0, 0};
-
-                for (int i = 0; i < 2; i++)
-                {
-                    if (has_piece(board, rank - i - 1, file, piece_color))
-                    {
-                        down_occ[i] = 1;
-                    }
-                }
-
                 // The first below knight
-                if (!down_occ[0])
-                {
-                    // Left/right sides
-                    update_threat(board, rank - 1, file + 2, piece_color);
-                    update_threat(board, rank - 1, file - 2, piece_color);
+                // Left/right sides
+                update_threat(board, rank - 1, file + 2, piece_color);
+                update_threat(board, rank - 1, file - 2, piece_color);
 
-                    // Second below knight
-                    if (!down_occ[1])
-                    {
-                        update_threat(board, rank - 2, file + 1, piece_color);
-                        update_threat(board, rank - 2, file - 1, piece_color);
-                    }
-                }
+                // Second below knight
+                update_threat(board, rank - 2, file + 1, piece_color);
+                update_threat(board, rank - 2, file - 1, piece_color);
             }
         }
     }
@@ -1753,6 +1720,11 @@ void move_possible(struct chess_board *board, int i_rank, int i_file, int rank, 
 
     update_threat_range(board);
 
+    if ((board->next_move_player == PLAYER_WHITE && board->data[king_rank][king_file].black_threatened == false) || board->next_move_player == PLAYER_BLACK && board->data[king_rank][king_file].white_threatened == false)
+    {
+        *legal_moves = true;
+    }
+
     board->data[rank][file] = new;
     board->data[i_rank][i_file] = original;
 }
@@ -1896,68 +1868,36 @@ bool legal_moves_remaining(struct chess_board *board, int king_rank, int king_fi
                     for (int i = 0; i < 3; i++)
                     {
                         if (!has_piece(board, rank + 1, file - 1 + i, piece_color))
-                            move_possible(board, rank, file, rank + 1, file - 1 + i, &legal_moves, king_rank, king_file);
+                            move_possible(board, rank, file, rank + 1, file - 1 + i, &legal_moves, rank + 1, file - 1 + i);
                         if (!has_piece(board, rank - 1, file - 1 + i, piece_color))
-                            move_possible(board, rank, file, rank - 1, file - 1 + i, &legal_moves, king_rank, king_file);
+                            move_possible(board, rank, file, rank - 1, file - 1 + i, &legal_moves, rank - 1, file - 1 + i);
                     }
                     if (!has_piece(board, rank, file - 1, piece_color))
-                        move_possible(board, rank, file, rank, file - 1, &legal_moves, king_rank, king_file);
+                        move_possible(board, rank, file, rank, file - 1, &legal_moves, rank, file - 1);
                     if (!has_piece(board, rank, file + 1, piece_color))
-                        move_possible(board, rank, file, rank, file + 1, &legal_moves, king_rank, king_file);
+                        move_possible(board, rank, file, rank, file - 1, &legal_moves, rank, file - 1);
 
                     break;
                 case PIECE_KNIGHT:
                     // Above knight
-                    int up_occ[2] = {0, 0};
+                    // Left/right sides
+                    move_possible(board, rank, file, rank + 1, file + 2, &legal_moves, king_rank, king_file);
+                    move_possible(board, rank, file, rank + 1, file - 2, &legal_moves, king_rank, king_file);
 
-                    for (int i = 0; i < 2; i++)
-                    {
-                        if (has_piece(board, rank + i + 1, file, piece_color))
-                        {
-                            up_occ[i] = 1;
-                        }
-                    }
-
-                    // The first above knight
-                    if (!up_occ[0])
-                    {
-                        // Left/right sides
-                        move_possible(board, rank, file, rank + 1, file + 2, &legal_moves, king_rank, king_file);
-                        move_possible(board, rank, file, rank + 1, file - 2, &legal_moves, king_rank, king_file);
-
-                        // Second above knight
-                        if (!up_occ[1])
-                        {
-                            move_possible(board, rank, file, rank + 2, file + 1, &legal_moves, king_rank, king_file);
-                            move_possible(board, rank, file, rank + 2, file - 1, &legal_moves, king_rank, king_file);
-                        }
-                    }
+                    // Second above knight
+                    move_possible(board, rank, file, rank + 2, file + 1, &legal_moves, king_rank, king_file);
+                    move_possible(board, rank, file, rank + 2, file - 1, &legal_moves, king_rank, king_file);
 
                     // Below knight
-                    int down_occ[2] = {0, 0};
 
-                    for (int i = 0; i < 2; i++)
-                    {
-                        if (has_piece(board, rank - i - 1, file, piece_color))
-                        {
-                            down_occ[i] = 1;
-                        }
-                    }
+                    // // The first below knight
+                    // Left/right sides
+                    move_possible(board, rank, file, rank - 1, file + 2, &legal_moves, king_rank, king_file);
+                    move_possible(board, rank, file, rank - 1, file - 2, &legal_moves, king_rank, king_file);
 
-                    // The first below knight
-                    if (!down_occ[0])
-                    {
-                        // Left/right sides
-                        move_possible(board, rank, file, rank - 1, file + 2, &legal_moves, king_rank, king_file);
-                        move_possible(board, rank, file, rank - 1, file - 2, &legal_moves, king_rank, king_file);
-
-                        // Second below knight
-                        if (!down_occ[1])
-                        {
-                            move_possible(board, rank, file, rank - 2, file + 1, &legal_moves, king_rank, king_file);
-                            move_possible(board, rank, file, rank - 2, file - 1, &legal_moves, king_rank, king_file);
-                        }
-                    }
+                    // Second below knight
+                    move_possible(board, rank, file, rank - 2, file + 1, &legal_moves, king_rank, king_file);
+                    move_possible(board, rank, file, rank - 2, file - 1, &legal_moves, king_rank, king_file);
                 }
             }
         }
