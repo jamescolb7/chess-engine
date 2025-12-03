@@ -63,7 +63,6 @@ struct board_coordinate
     int rank;
     // File is a column, and is the CHARACTER VALUE in the coordinate
     int file;
-    // Ambiguity Identifier indicates which file the move started from
 };
 
 struct board_spot
@@ -77,14 +76,12 @@ struct board_spot
     struct piece_capabilities capabilities;
 };
 
-
-
 struct chess_move
 {
     enum chess_piece piece_type;
     struct board_coordinate end_coordinate;
     struct board_coordinate start_coordinate;
-    //Castle Movement
+    // Castle Movement
     bool castle_check;
     struct board_coordinate rook_end_coordinate;
     struct board_coordinate rook_start_coordinate;
@@ -94,10 +91,10 @@ struct chess_move
     enum move_type move_type;
     enum chess_piece promotion_identifier;
     bool promotion_check;
-    //En Passant special case variables
+    // En Passant special case variables
     bool en_passant_check;
     struct board_coordinate captured_pawn_coord;
-    //Previous Move for Illegal move Detection
+    // Previous Move for Illegal move Detection
     struct board_coordinate previous_move_end;
     struct board_coordinate previous_move_start;
     enum chess_player previous_player;
@@ -131,7 +128,7 @@ void board_apply_move(struct chess_board *board, struct chess_move *move);
 // - white wins by checkmate
 // - black wins by checkmate
 // - draw by stalemate
-void board_summarize(const struct chess_board *board);
+void board_summarize(struct chess_board *board);
 
 // Method for displaying the board state (testing only)
 void board_print(const struct chess_board *board);
